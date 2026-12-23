@@ -121,40 +121,64 @@ public function productDetails($id)
         return response()->json($productDetails_2);
     }
 
-    // Product stock
+    // Product stock (server-side table, see stockData())
     public function stock()
     {
-        // $stocks = Stock::with(['product','product.category', 'product.subCategory'])->groupBy('product_id')
-        //         ->selectRaw('SUM(stock_in_quantity) as stock_in_quantity , product_id')
-        //         ->selectRaw('SUM(stock_out_quantity) as stock_out_quantity , product_id')
-        //         ->get();
-        $stocks = Stock::with(['product', 'product.category', 'product.subCategory'])->groupBy('product_id')
-            ->selectRaw('SUM(stock_in_quantity) - SUM(stock_out_quantity) as total_quantity, product_id')
-            ->get();
-        // $stocks = Stock::with(['product','product.category', 'product.subCategory'])
-        // ->withSum('productStock','stock_in_quantity')
-        // ->withSum('productStock','stock_out_quantity')
-        //         ->get();
-        // dd($stocks);
-        // $stocks = Stock::with(['product','product.category', 'product.subCategory'])->groupBy('product_id')
-        // ->selectRaw('SUM(stock_in_quantity) as total_quantity , product_id')->whereHas('product', function($q){
-        //     $q->where('status','=',1);
-        // })->get();
-        // dd($stocks);
-        return view('pages.product.stock.stocks', compact('stocks'));
+        return view('pages.product.stock.stocks');
     }
+
+    // Aggregated stock per product in ONE query (no per-row eager loading), joins instead of N+1.
+    private function stockSummaryQuery()
+    {
+        $summary = DB::table('stocks')
+            ->selectRaw('product_id, SUM(stock_in_quantity) - SUM(stock_out_quantity) AS total_quantity')
+            ->groupBy('product_id');
+
+        return DB::table('products')
+            ->joinSub($summary, 's', 's.product_id', '=', 'products.id')
+            ->leftJoin('product_units', 'product_units.id', '=', 'products.unit_id')
+            ->leftJoin('product_categories', 'product_categories.id', '=', 'products.category_id')
+            ->leftJoin('product_sub_categories', 'product_sub_categories.id', '=', 'products.sub_category_id')
+            ->selectRaw('products.id AS product_id, products.product_name, products.product_code,
+                         product_units.unit_name, product_categories.category_name,
+                         product_sub_categories.sub_category_name, s.total_quantity');
+    }
+
+    public function stockData(Request $request)
+    {
+        $query = $this->stockSummaryQuery();
+
+        if ($request->input('only') === 'in_stock') {
+            $query->where('s.total_quantity', '>', 0);
+        } elseif ($request->input('only') === 'out_of_stock') {
+            $query->where('s.total_quantity', '<=', 0);
+        }
+
+        return \Yajra\DataTables\Facades\DataTables::query($query)
+            ->filter(function ($q) use ($request) {
+                $term = trim((string) data_get($request->input('search'), 'value', ''));
+                if ($term !== '') {
+                    $q->where(function ($w) use ($term) {
+                        $w->where('products.product_name', 'like', '%' . $term . '%')
+                            ->orWhere('products.generic_name', 'like', '%' . $term . '%')
+                            ->orWhere('products.product_code', 'like', $term . '%');
+                    });
+                }
+            })
+            ->editColumn('total_quantity', fn ($r) => number_format($r->total_quantity, 2, '.', ''))
+            ->editColumn('category_name', fn ($r) => $r->category_name ?? 'NULL')
+            ->editColumn('sub_category_name', fn ($r) => $r->sub_category_name ?? 'NULL')
+            ->toJson();
+    }
+
     public function stock_pdf()
     {
-
         $companySetting = CompanySetting::where('status', 1)->orderBy('id', 'desc')->first();
         $data['company_name'] = $companySetting->company_name;
         $data['company_logo_one'] = $companySetting->company_logo_one;
 
-        $stocks = Stock::with(['product', 'product.category', 'product.subCategory'])->groupBy('product_id')
-            ->selectRaw('SUM(stock_in_quantity) - SUM(stock_out_quantity) as total_quantity, product_id')
-            ->get();
-
-        // return view('pages.product.stock.stocks', compact('stocks'));
+        // plain rows (no Eloquent models) keep memory flat even for tens of thousands of products
+        $stocks = $this->stockSummaryQuery()->orderBy('products.product_name')->get();
 
         $pdf = PDF::loadView('pages.pdf.stock_report_pdf', array('stocks' => $stocks, 'data' => $data));
         $pdf->setPaper('A4', 'landscape');
@@ -165,7 +189,7 @@ public function productDetails($id)
     public function stockReportMaterialWise()
     {
         $warehouses = Warehouse::where('status', 1)->get();
-        $products = Product::where('status', 1)->get();
+        $products = []; // products are searched via AJAX (products.search); never load the whole catalogue
         $startDate = Carbon::now()->format('d-m-Y');
         $endDate = Carbon::now()->format('d-m-Y');
         return view('pages.product.stock.stock_report_material_wise', compact('products', 'warehouses', 'startDate', 'endDate'));
@@ -195,7 +219,7 @@ public function productDetails($id)
     public function stockReportFinishGoodWise()
     {
         $warehouses = Warehouse::where('status', 1)->get();
-        $products = Product::where('status', 1)->get();
+        $products = []; // products are searched via AJAX (products.search); never load the whole catalogue
         $startDate = Carbon::now()->format('d-m-Y');
         $endDate = Carbon::now()->format('d-m-Y');
         return view('pages.product.stock.stock_report_finish_good_wise', compact('warehouses', 'products', 'startDate', 'endDate'));
@@ -226,7 +250,7 @@ public function productDetails($id)
     {
         $startDate = Carbon::now()->format('d-m-Y');
         $endDate = Carbon::now()->format('d-m-Y');
-        $products = Product::where('is_saleable', 1)->where('status', 1)->pluck('product_name', 'id')->all();
+        $products = []; // products are searched via AJAX (products.search); never load the whole catalogue
 
         return view('pages.product.stock.stock_report_item_wise', compact('products', 'startDate', 'endDate'));
     }

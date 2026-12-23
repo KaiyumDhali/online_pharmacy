@@ -10,6 +10,8 @@ use App\Models\Warehouse;
 use App\Models\Product;
 use App\Models\ProductUnit;
 use App\Models\Stock;
+use App\Models\Prescription;
+use App\Services\BatchAllocator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
@@ -322,7 +324,7 @@ class SalesController extends Controller
         // dd($productDetails_2);
 
         $warehouses = Warehouse::where('status', 1)->get();
-        $products = Product::where('is_saleable', 1)->where('status', 1)->get();
+        $products = []; // products are searched via AJAX (products.search); never load the whole catalogue
         $units = ProductUnit::get();
         $customers = Customer::where('status', 1)->get();
         $customerAccounts = FinanceAccount::where('account_status', 1)->where('account_group_code', '100020001')->get();
@@ -371,6 +373,21 @@ class SalesController extends Controller
 
         if ($validator->fails()) {
             return back()->withErrors($validator)->withInput();
+        }
+
+        // Prescription is mandatory when the cart holds a prescription-only / controlled drug
+        $rxProducts = Product::whereIn('id', (array) $request->get('table_product_id'))
+            ->where(function ($q) {
+                $q->where('is_prescription_required', 1)->orWhere('is_controlled_drug', 1);
+            })->get(['id', 'product_name', 'is_controlled_drug']);
+        $hasRx = $rxProducts->isNotEmpty();
+        $hasControlled = $rxProducts->contains(fn ($p) => $p->is_controlled_drug == 1);
+        if ($hasRx && (!$request->filled('rx_doctor_name') || !$request->filled('rx_patient_name'))) {
+            return back()->withErrors(['error' => 'Prescription required for: ' . $rxProducts->pluck('product_name')->implode(', ')
+                . '. Please enter patient name and doctor name.'])->withInput();
+        }
+        if ($hasControlled && !$request->filled('rx_doctor_reg_no')) {
+            return back()->withErrors(['error' => 'Doctor registration no. is required for controlled drugs.'])->withInput();
         }
 
         $salesDate = $request->input('voucher_date');
@@ -431,42 +448,65 @@ class SalesController extends Controller
 
             $salesProductData = [];
             foreach ($request->get('table_product_id') as $key => $productId) {
-                $stockOut = new Stock();
                 $stockQuantity = $request->input('table_product_quantity')[$key];
                 $stockPrice = $request->input('table_product_price')[$key];
-                $stockDiscount = $request->input('table_product_discount')[$key];
-                $stockTotal = $request->input('table_product_cart_amount')[$key];
-                //$warehouse_id = $request->input('table_warehouse_id')[$key];
+                $stockDiscount = (float) $request->input('table_product_discount')[$key];
+                $stockTotal = (float) $request->input('table_product_cart_amount')[$key];
+                $purchasePrice = $request->input('table_purchase_price')[$key];
                 $product = Product::find($productId);
                 $productName = $product ? $product->product_name : 'Unknown Product';
 
-                // Only update the sales_price for the specific product if it's different
+                // FEFO: sell from the earliest-expiring non-expired batch first; one stock row per batch
+                $allocations = BatchAllocator::allocate((int) $productId, (float) $stockQuantity);
+                $lastIndex = count($allocations) - 1;
+                $remainingTotal = $stockTotal;
+                $remainingDiscount = $stockDiscount;
 
-                // if ($product && $stockPrice != $product->sales_price) {
-                //     DB::table('products')
-                //         ->where('id', $product->id) // Target the specific product by ID
-                //         ->update(['sales_price' => $stockPrice]);
-                // }
+                foreach ($allocations as $i => $alloc) {
+                    $ratio = $stockQuantity > 0 ? $alloc['qty'] / $stockQuantity : 1;
+                    $rowTotal = $i === $lastIndex ? $remainingTotal : round($stockTotal * $ratio, 2);
+                    $rowDiscount = $i === $lastIndex ? $remainingDiscount : round($stockDiscount * $ratio, 2);
+                    $remainingTotal = round($remainingTotal - $rowTotal, 2);
+                    $remainingDiscount = round($remainingDiscount - $rowDiscount, 2);
 
-                // $stockOut->warehouse_id = $request->input('warehouse_id');
-                //$stockOut->warehouse_id = $warehouse_id;
-                $stockOut->stock_date = $salesDate;
-                $stockOut->stock_type = 'Out';
-                $stockOut->delivery_challan_no = $deliveryChallanNumber;
-                $stockOut->invoice_no = $salesNumber;
-                $stockOut->customer_id = $customerId;
-                $stockOut->product_id = $request->input('table_product_id')[$key];
-                $stockOut->purchase_price = $request->input('table_purchase_price')[$key];
-                $stockOut->stock_in_quantity = 0;
-                $stockOut->stock_out_quantity = $stockQuantity;
-                $stockOut->stock_out_unit_price = $stockPrice;
-                $stockOut->stock_out_discount = $stockDiscount;
-                $stockOut->stock_out_total_amount = $stockTotal;
-                $stockOut->status = 1;
-                $stockOut->remarks = $remarks;
-                $stockOut->done_by = $done_by;
-                $stockOut->save();
+                    $stockOut = new Stock();
+                    $stockOut->stock_date = $salesDate;
+                    $stockOut->stock_type = 'Out';
+                    $stockOut->delivery_challan_no = $deliveryChallanNumber;
+                    $stockOut->invoice_no = $salesNumber;
+                    $stockOut->customer_id = $customerId;
+                    $stockOut->product_id = $productId;
+                    $stockOut->purchase_price = $purchasePrice;
+                    $stockOut->stock_in_quantity = 0;
+                    $stockOut->stock_out_quantity = $alloc['qty'];
+                    $stockOut->stock_out_unit_price = $stockPrice;
+                    $stockOut->stock_out_discount = $rowDiscount;
+                    $stockOut->stock_out_total_amount = $rowTotal;
+                    $stockOut->batch_no = $alloc['batch_no'];
+                    $stockOut->expiry_date = $alloc['expiry_date'];
+                    $stockOut->status = 1;
+                    $stockOut->remarks = $remarks;
+                    $stockOut->done_by = $done_by;
+                    $stockOut->save();
+                }
                 $salesProductData[] = "Name:$productName, Qty:$stockQuantity X $stockPrice, Total:$stockTotal\n";
+            }
+
+            if ($hasRx) {
+                Prescription::create([
+                    'invoice_no' => $salesNumber,
+                    'customer_id' => $customerId,
+                    'patient_name' => $request->input('rx_patient_name'),
+                    'patient_age' => $request->input('rx_patient_age'),
+                    'patient_phone' => $request->input('rx_patient_phone'),
+                    'doctor_name' => $request->input('rx_doctor_name'),
+                    'doctor_reg_no' => $request->input('rx_doctor_reg_no'),
+                    'prescription_no' => $request->input('rx_prescription_no'),
+                    'prescription_date' => $request->input('rx_prescription_date') ?: $salesDate,
+                    'has_controlled_drug' => $hasControlled,
+                    'notes' => $request->input('rx_notes'),
+                    'done_by' => $done_by,
+                ]);
             }
             $salesProductData_string = implode("\n", $salesProductData);
             echo $salesProductData_string;
@@ -708,7 +748,7 @@ class SalesController extends Controller
     public function salesInvoiceEdit($invoiceNo)
     {
         $warehouses = Warehouse::where('status', 1)->get();
-        $products = Product::where('is_saleable', 1)->where('status', 1)->get();
+        $products = []; // products are searched via AJAX (products.search); never load the whole catalogue
         $units = ProductUnit::get();
         $customerAccounts = FinanceAccount::where('account_status', 1)->where('account_group_code', '100020001')->get();
         $toAccounts = FinanceAccount::where('account_status', 1)->where('account_group_code', 'like', '10002%')->whereNotIn('account_group_code', ['100020001'])->get();
@@ -788,32 +828,48 @@ class SalesController extends Controller
         try {
             $salesProductData = [];
             foreach ($request->get('table_product_id') as $key => $productId) {
-                $stockOut = new Stock();
                 $warehouseId = $request->input('table_warehouse_id')[$key];
                 $stockQuantity = $request->input('table_product_quantity')[$key];
                 $stockPrice = $request->input('table_product_price')[$key];
-                $stockDiscount = $request->input('table_product_discount')[$key];
-                $stockTotal = $request->input('table_product_cart_amount')[$key];
+                $stockDiscount = (float) $request->input('table_product_discount')[$key];
+                $stockTotal = (float) $request->input('table_product_cart_amount')[$key];
                 $product = Product::find($productId);
                 $productName = $product ? $product->product_name : 'Unknown Product';
 
-                $stockOut->warehouse_id = $warehouseId;
-                $stockOut->stock_date = $salesDate;
-                $stockOut->stock_type = 'Out';
-                $stockOut->delivery_challan_no = $deliveryChallanNumber;
-                $stockOut->invoice_no = $salesNumber;
-                $stockOut->product_id = $request->input('table_product_id')[$key];
-                $stockOut->customer_id = $customerId;
-                $stockOut->stock_in_quantity = 0;
-                $stockOut->stock_out_quantity = $stockQuantity;
-                $stockOut->stock_out_unit_price = $stockPrice;
-                $stockOut->stock_out_discount = $stockDiscount;
-                $stockOut->stock_out_total_amount = $stockTotal;
-                $stockOut->status = 1;
-                $stockOut->remarks = $remarks;
-                $stockOut->done_by = $done_by;
-                $stockOut->created_at = $createdAt;
-                $stockOut->save();
+                // FEFO batch split (old rows were deleted above, so their batches are free again)
+                $allocations = BatchAllocator::allocate((int) $productId, (float) $stockQuantity);
+                $lastIndex = count($allocations) - 1;
+                $remainingTotal = $stockTotal;
+                $remainingDiscount = $stockDiscount;
+
+                foreach ($allocations as $i => $alloc) {
+                    $ratio = $stockQuantity > 0 ? $alloc['qty'] / $stockQuantity : 1;
+                    $rowTotal = $i === $lastIndex ? $remainingTotal : round($stockTotal * $ratio, 2);
+                    $rowDiscount = $i === $lastIndex ? $remainingDiscount : round($stockDiscount * $ratio, 2);
+                    $remainingTotal = round($remainingTotal - $rowTotal, 2);
+                    $remainingDiscount = round($remainingDiscount - $rowDiscount, 2);
+
+                    $stockOut = new Stock();
+                    $stockOut->warehouse_id = $warehouseId;
+                    $stockOut->stock_date = $salesDate;
+                    $stockOut->stock_type = 'Out';
+                    $stockOut->delivery_challan_no = $deliveryChallanNumber;
+                    $stockOut->invoice_no = $salesNumber;
+                    $stockOut->product_id = $productId;
+                    $stockOut->customer_id = $customerId;
+                    $stockOut->stock_in_quantity = 0;
+                    $stockOut->stock_out_quantity = $alloc['qty'];
+                    $stockOut->stock_out_unit_price = $stockPrice;
+                    $stockOut->stock_out_discount = $rowDiscount;
+                    $stockOut->stock_out_total_amount = $rowTotal;
+                    $stockOut->batch_no = $alloc['batch_no'];
+                    $stockOut->expiry_date = $alloc['expiry_date'];
+                    $stockOut->status = 1;
+                    $stockOut->remarks = $remarks;
+                    $stockOut->done_by = $done_by;
+                    $stockOut->created_at = $createdAt;
+                    $stockOut->save();
+                }
                 $salesProductData[] = "Name:$productName, Qty:$stockQuantity X $stockPrice, , Total:$stockTotal\n";
             }
             $salesProductData_string = implode("\n", $salesProductData);
@@ -1121,7 +1177,7 @@ class SalesController extends Controller
     {
         $startDate = Carbon::now()->format('d-m-Y');
         $endDate = Carbon::now()->format('d-m-Y');
-        $products = Product::where('is_saleable', 1)->where('status', 1)->pluck('product_name', 'id')->all();
+        $products = []; // products are searched via AJAX (products.search); never load the whole catalogue
         $acNames = FinanceAccount::where('account_status', 1)->where('account_group_code', '100020001')->orderBy('id', 'desc')->pluck('account_name', 'id')->all();
         return view('pages.product.stock.sales_report_item_wise', compact('products', 'acNames', 'startDate', 'endDate'));
     }
@@ -1174,7 +1230,7 @@ class SalesController extends Controller
     {
         $startDate = Carbon::now()->format('d-m-Y');
         $endDate = Carbon::now()->format('d-m-Y');
-        $products = Product::where('is_saleable', 1)->where('status', 1)->pluck('product_name', 'id')->all();
+        $products = []; // products are searched via AJAX (products.search); never load the whole catalogue
         $invoices = Stock::where('invoice_no', 'like', 'INV%')->pluck('invoice_no');
         // dd($invoices);
         return view('pages.product.stock.sales_profit_item_wise', compact('products', 'invoices', 'startDate', 'endDate'));
@@ -1201,7 +1257,7 @@ class SalesController extends Controller
     {
         $startDate = Carbon::now()->format('d-m-Y');
         $endDate = Carbon::now()->format('d-m-Y');
-        $products = Product::where('is_saleable', 1)->where('status', 1)->pluck('product_name', 'id')->all();
+        $products = []; // products are searched via AJAX (products.search); never load the whole catalogue
         $invoices = Stock::where('invoice_no', 'like', 'INV%')->pluck('invoice_no');
         // dd($invoices);
         return view('pages.product.stock.sales_profit_invoice_wise', compact('products', 'invoices', 'startDate', 'endDate'));

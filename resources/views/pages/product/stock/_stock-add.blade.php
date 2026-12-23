@@ -83,14 +83,8 @@
                                         <div class="form-group col-md-6 my-3">
                                             <label>{{ __('Select Product') }}</label>
                                             <select id="changeProduct" class="form-select form-select-sm"
-                                                name="product_id" data-control="select2" data-hide-search="false">
+                                                name="product_id">
                                                 <option selected disabled>Select Product</option>
-                                                @foreach ($products as $product)
-                                                    <option value="{{ $product->id }}">
-                                                        Name: {{ $product->product_name }}
-                                                        (Code: {{ $product->product_code }})
-                                                    </option>
-                                                @endforeach
                                             </select>
                                         </div>
                                          <div class="form-group col-md-6 my-3">
@@ -1085,5 +1079,28 @@ $(document).on('click', '.removeRow', function () {
             $('#batchNoField').addClass('d-none');
             $('#expiryDateField').addClass('d-none');
         }
+    });
+</script>
+
+<script>
+    // Products are searched on the server (40k+ items) instead of being rendered into the page.
+    document.addEventListener('DOMContentLoaded', function () {
+        $('#changeProduct').select2({
+            width: '100%',
+            minimumInputLength: 0,
+            placeholder: 'Search product by name, generic or code',
+            allowClear: false,
+            ajax: {
+                url: "{{ route('products.search') }}",
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return { q: params.term || '', page: params.page || 1, purchaseable: 1 };
+                },
+                processResults: function (data) {
+                    return { results: data.results, pagination: data.pagination };
+                }
+            }
+        });
     });
 </script>

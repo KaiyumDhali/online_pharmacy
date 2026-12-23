@@ -1,0 +1,205 @@
+<?php
+
+namespace App\Http\Controllers\Pharmacy;
+
+use App\Http\Controllers\Controller;
+use App\Services\BatchAllocator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Yajra\DataTables\Facades\DataTables;
+
+/**
+ * Pharmacy specific screens: expiry / batch stock, low stock, prescription register.
+ * Every list is server-side (DataTables) and built from aggregated sub-queries,
+ * so it stays fast with 40,000+ products.
+ */
+class PharmacyController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('permission:read stock report')->except('productBatches');
+    }
+
+    /** Batch-wise remaining stock (only batches that still have quantity and an expiry date). */
+    private function batchQuery()
+    {
+        return DB::table('stocks')
+            ->selectRaw('product_id, batch_no, expiry_date, SUM(stock_in_quantity) - SUM(stock_out_quantity) AS remaining')
+            ->whereNotNull('expiry_date')
+            ->where('expiry_date', '<>', '')
+            ->groupBy('product_id', 'batch_no', 'expiry_date')
+            ->havingRaw('remaining > 0');
+    }
+
+    /** Total stock per product. */
+    private function stockSummaryQuery()
+    {
+        return DB::table('stocks')
+            ->selectRaw('product_id, SUM(stock_in_quantity) - SUM(stock_out_quantity) AS qty')
+            ->groupBy('product_id');
+    }
+
+    // ------------------------------------------------------------------ dashboard
+    public function dashboard()
+    {
+        $counts = Cache::remember('pharmacy_dashboard_counts', 300, function () {
+            $today = date('Y-m-d');
+            $batches = $this->batchQuery();
+
+            $expired = DB::query()->fromSub($batches, 'b')->where('expiry_date', '<', $today)->count();
+            $d30 = DB::query()->fromSub($this->batchQuery(), 'b')
+                ->whereBetween('expiry_date', [$today, date('Y-m-d', strtotime('+30 days'))])->count();
+            $d90 = DB::query()->fromSub($this->batchQuery(), 'b')
+                ->whereBetween('expiry_date', [$today, date('Y-m-d', strtotime('+90 days'))])->count();
+            $low = $this->lowStockQuery()->count();
+            $rxToday = DB::table('prescriptions')->whereDate('created_at', $today)->count();
+
+            return compact('expired', 'd30', 'd90', 'low', 'rxToday');
+        });
+
+        return view('pages.pharmacy.dashboard', compact('counts'));
+    }
+
+    // ------------------------------------------------------------------ expiry
+    public function expiry()
+    {
+        return view('pages.pharmacy.expiry');
+    }
+
+    public function expiryData(Request $request)
+    {
+        $range = $request->input('range', '90');       // expired | 30 | 60 | 90 | 180 | all
+        $today = date('Y-m-d');
+
+        $query = DB::query()
+            ->fromSub($this->batchQuery(), 'b')
+            ->join('products', 'products.id', '=', 'b.product_id')
+            ->leftJoin('product_units', 'product_units.id', '=', 'products.unit_id')
+            ->selectRaw('products.id AS product_id, products.product_name, products.generic_name, products.product_code,
+                         products.manufacturer, products.rack_location, product_units.unit_name,
+                         b.batch_no, b.expiry_date, b.remaining,
+                         DATEDIFF(b.expiry_date, CURDATE()) AS days_left,
+                         (b.remaining * products.purchase_price) AS stock_value');
+
+        if ($range === 'expired') {
+            $query->where('b.expiry_date', '<', $today);
+        } elseif (ctype_digit((string) $range)) {
+            $query->whereBetween('b.expiry_date', [$today, date('Y-m-d', strtotime("+{$range} days"))]);
+        }
+
+        return DataTables::query($query)
+            ->filter(function ($q) use ($request) {
+                $term = trim((string) data_get($request->input('search'), 'value', ''));
+                if ($term !== '') {
+                    $q->where(function ($w) use ($term) {
+                        $w->where('products.product_name', 'like', '%' . $term . '%')
+                            ->orWhere('products.generic_name', 'like', '%' . $term . '%')
+                            ->orWhere('products.product_code', 'like', $term . '%')
+                            ->orWhere('b.batch_no', 'like', $term . '%');
+                    });
+                }
+            })
+            ->editColumn('days_left', function ($r) {
+                if ($r->days_left === null) {
+                    return '-';
+                }
+                $cls = $r->days_left < 0 ? 'danger' : ($r->days_left <= 30 ? 'warning' : 'info');
+                $txt = $r->days_left < 0 ? 'Expired ' . abs($r->days_left) . 'd ago' : $r->days_left . ' days';
+                return '<span class="badge badge-light-' . $cls . '">' . $txt . '</span>';
+            })
+            ->editColumn('remaining', fn ($r) => number_format($r->remaining, 2))
+            ->editColumn('stock_value', fn ($r) => number_format($r->stock_value, 2))
+            ->rawColumns(['days_left'])
+            ->toJson();
+    }
+
+    // ------------------------------------------------------------------ low stock
+    private function lowStockQuery()
+    {
+        return DB::table('products')
+            ->leftJoinSub($this->stockSummaryQuery(), 's', 's.product_id', '=', 'products.id')
+            ->leftJoin('product_units', 'product_units.id', '=', 'products.unit_id')
+            ->where('products.status', 1)
+            ->where('products.minimum_alert_quantity', '>', 0)
+            ->whereRaw('COALESCE(s.qty, 0) <= products.minimum_alert_quantity')
+            ->selectRaw('products.id, products.product_name, products.generic_name, products.product_code,
+                         products.manufacturer, product_units.unit_name, products.minimum_alert_quantity,
+                         COALESCE(s.qty, 0) AS qty,
+                         GREATEST(products.minimum_alert_quantity * 2 - COALESCE(s.qty, 0), 0) AS suggested_order_qty');
+    }
+
+    public function lowStock()
+    {
+        return view('pages.pharmacy.low_stock');
+    }
+
+    public function lowStockData(Request $request)
+    {
+        return DataTables::query($this->lowStockQuery())
+            ->filter(function ($q) use ($request) {
+                $term = trim((string) data_get($request->input('search'), 'value', ''));
+                if ($term !== '') {
+                    $q->where(function ($w) use ($term) {
+                        $w->where('products.product_name', 'like', '%' . $term . '%')
+                            ->orWhere('products.generic_name', 'like', '%' . $term . '%')
+                            ->orWhere('products.product_code', 'like', $term . '%');
+                    });
+                }
+            })
+            ->editColumn('qty', fn ($r) => number_format($r->qty, 2))
+            ->editColumn('suggested_order_qty', fn ($r) => number_format($r->suggested_order_qty, 2))
+            ->toJson();
+    }
+
+    // ------------------------------------------------------------------ prescription register
+    public function prescriptions()
+    {
+        return view('pages.pharmacy.prescriptions');
+    }
+
+    public function prescriptionsData(Request $request)
+    {
+        $query = DB::table('prescriptions')->select('prescriptions.*');
+
+        if ($request->input('controlled') === '1') {
+            $query->where('has_controlled_drug', 1);
+        }
+        if ($request->filled('from')) {
+            $query->whereDate('prescription_date', '>=', $request->from);
+        }
+        if ($request->filled('to')) {
+            $query->whereDate('prescription_date', '<=', $request->to);
+        }
+
+        return DataTables::query($query)
+            ->filter(function ($q) use ($request) {
+                $term = trim((string) data_get($request->input('search'), 'value', ''));
+                if ($term !== '') {
+                    $q->where(function ($w) use ($term) {
+                        $w->where('invoice_no', 'like', $term . '%')
+                            ->orWhere('patient_name', 'like', '%' . $term . '%')
+                            ->orWhere('doctor_name', 'like', '%' . $term . '%')
+                            ->orWhere('doctor_reg_no', 'like', $term . '%');
+                    });
+                }
+            })
+            ->editColumn('has_controlled_drug', fn ($r) => $r->has_controlled_drug
+                ? '<span class="badge badge-light-danger">Controlled</span>' : '<span class="badge badge-light-warning">Rx</span>')
+            ->rawColumns(['has_controlled_drug'])
+            ->toJson();
+    }
+
+    // ------------------------------------------------------------------ POS helper
+    /** Batches that will be used (FEFO order) for a product – shown next to the product in POS. */
+    public function productBatches($productId)
+    {
+        return response()->json(
+            BatchAllocator::batches((int) $productId, null, false)->map(fn ($b) => [
+                'batch_no' => $b->batch_no,
+                'expiry_date' => $b->expiry_date,
+                'remaining' => (float) $b->remaining,
+            ])->values()
+        );
+    }
+}

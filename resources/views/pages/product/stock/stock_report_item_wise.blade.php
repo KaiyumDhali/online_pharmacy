@@ -65,12 +65,8 @@
                         <div class="col-md-2 py-2">
                             <div class="fv-row mb-0 fv-plugins-icon-container">
                                 <label>{{ __('Select Product') }}</label>
-                                <select id="productID" class="form-control form-control-sm" name="product_id"
-                                    data-control="select2" data-hide-search="false" required>
+                                <select id="productID" class="form-control form-control-sm" name="product_id" required>
                                     <option selected selected value="0">Select Product</option>
-                                    @foreach ($products as $key => $value)
-                                        <option value="{{ $key }}">{{ $value }}</option>
-                                    @endforeach
                                 </select>
                             </div>
                         </div>
@@ -287,5 +283,28 @@
 
     $('#downloadPdf').on('click', function() {
         CallBack("pdfurl");
+    });
+</script>
+
+<script>
+    // Products are searched on the server (40k+ items) instead of being rendered into the page.
+    document.addEventListener('DOMContentLoaded', function () {
+        $('#productID').select2({
+            width: '100%',
+            minimumInputLength: 0,
+            placeholder: 'Select Product',
+            allowClear: false,
+            ajax: {
+                url: "{{ route('products.search') }}",
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return { q: params.term || '', page: params.page || 1 };
+                },
+                processResults: function (data) {
+                    return { results: data.results, pagination: data.pagination };
+                }
+            }
+        });
     });
 </script>

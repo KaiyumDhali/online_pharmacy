@@ -72,10 +72,10 @@
                     <td class="text-center">
                         <a class="text-dark text-hover-primary">{{ $stock->product_id }}</a>
                     </td>
-                    <td class="text-left">{{ $stock->product->product_name }}</td>
-                    <td class="text-center">{{ $stock->product->unit->unit_name }}</td>
-                    <td class="text-left">{{ $stock->product->category->category_name ?? 'NULL' }}</td>
-                    <td class="text-left">{{ $stock->product->subCategory->sub_category_name ?? 'NULL' }}</td>
+                    <td class="text-left">{{ $stock->product_name }}</td>
+                    <td class="text-center">{{ $stock->unit_name }}</td>
+                    <td class="text-left">{{ $stock->category_name ?? 'NULL' }}</td>
+                    <td class="text-left">{{ $stock->sub_category_name ?? 'NULL' }}</td>
                     <td class="text-right">{{ $stock->total_quantity }}</td>
                 </tr>
             @endforeach

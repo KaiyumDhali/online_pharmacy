@@ -46,7 +46,7 @@
                                 </svg>
                             </span>
                             <!--end::Svg Icon-->
-                            <input type="text" data-kt-ecommerce-order-filter="search"
+                            <input type="text" id="stock_search"
                                 class="form-control form-control-solid w-250px ps-14 p-2" placeholder="Search Report" />
                         </div>
                         <!--end::Search-->
@@ -125,7 +125,7 @@
                 <div class="card-body pt-0">
                     <!--begin::Table-->
                     <table class="table align-middle table-row-dashed fs-6 gy-5"
-                        id="kt_ecommerce_report_customer_orders_table">
+                        id="stock_table">
                         <!--begin::Table head-->
                         <thead>
                             <!--begin::Table row-->
@@ -140,33 +140,7 @@
                             <!--end::Table row-->
                         </thead>
                         <!--end::Table head-->
-                        <!--begin::Table body-->
-                        <tbody class="fw-semibold text-gray-600">
-                            @foreach ($stocks as $key => $stock)
-                            
-                            @php
-//                                echo '<pre>';
-//                                print_r($stock);
-//                                echo '</pre>';
-//                                die();
-                            @endphp
-                            
-                                <tr>
-                                    <td>
-                                        <a class="text-dark text-hover-primary">{{ $stock->product_id }}</a>
-                                    </td>
-                                    {{-- <td>
-                                <div class="badge badge-light-{{$product->status==1 ? 'success' : 'info'}}">{{ $product->status==1?'Active':'Disabled' }}</div>
-                            </td> --}}
-                                    <td>{{ $stock->product->product_name }}</td>
-                                    <td>{{ $stock->product->unit->unit_name }}</td>
-                                    <td>{{ $stock->product->category->category_name ?? 'NULL' }}</td>
-                                    <td>{{ $stock->product->subCategory->sub_category_name ?? 'NULL' }}</td>
-                                    <td class="text-right" style="text-align: right;">{{ $stock->total_quantity }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                        <!--end::Table body-->
+                        <tbody class="fw-semibold text-gray-600"></tbody>
                     </table>
                     <!--end::Table-->
                 </div>
@@ -178,3 +152,31 @@
     </div>
     <!--end::Content-->
 </x-default-layout>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var table = $('#stock_table').DataTable({
+            processing: true,
+            serverSide: true,
+            searchDelay: 400,
+            pageLength: 25,
+            lengthMenu: [25, 50, 100],
+            dom: 'rtip',
+            ajax: "{{ route('stock_report_data') }}",
+            order: [[1, 'asc']],
+            columns: [
+                {data: 'product_id', name: 'products.id'},
+                {data: 'product_name', name: 'products.product_name'},
+                {data: 'unit_name', name: 'product_units.unit_name'},
+                {data: 'category_name', name: 'product_categories.category_name'},
+                {data: 'sub_category_name', name: 'product_sub_categories.sub_category_name'},
+                {data: 'total_quantity', name: 's.total_quantity', className: 'text-end'}
+            ]
+        });
+        var timer;
+        $('#stock_search').on('keyup', function () {
+            clearTimeout(timer);
+            var v = this.value;
+            timer = setTimeout(function () { table.search(v).draw(); }, 400);
+        });
+    });
+</script>

@@ -84,12 +84,10 @@
                                     <div class="form-group col-md-4">
                                         <label>{{ __('Select Product') }}</label>
                                         <select id="changeProduct" class="form-select form-select-sm"
-                                            name="product_id" data-control="select2" data-hide-search="false">
+                                            name="product_id">
                                             <option value="">Select Product</option>
-                                            @foreach ($products as $product)
-                                                <option value="{{ $product->id }}">Name: {{ $product->product_name }} (Code: {{ $product->product_code }})</option>
-                                            @endforeach
                                         </select>
+                                        <div id="batch_info" class="text-muted fs-8 mt-1"></div>
                                     </div>
 
                                     <div class="form-group col-md-4">
@@ -409,6 +407,29 @@
                                 <!--end::Tab Content-->
                             </div>
                             <!--end: Card Body-->
+                        </div>
+                        <div class="card card-bordered mb-5 d-none" id="rx_card">
+                            <div class="card-header min-h-40px"><h6 class="card-title text-danger">Prescription details (required for Rx / controlled drugs)</h6></div>
+                            <div class="card-body py-3">
+                                <div class="row g-3">
+                                    <div class="col-md-3"><label class="form-label">Patient name *</label>
+                                        <input type="text" class="form-control form-control-sm" name="rx_patient_name" value="{{ old('rx_patient_name') }}"></div>
+                                    <div class="col-md-1"><label class="form-label">Age</label>
+                                        <input type="text" class="form-control form-control-sm" name="rx_patient_age" value="{{ old('rx_patient_age') }}"></div>
+                                    <div class="col-md-2"><label class="form-label">Patient phone</label>
+                                        <input type="text" class="form-control form-control-sm" name="rx_patient_phone" value="{{ old('rx_patient_phone') }}"></div>
+                                    <div class="col-md-3"><label class="form-label">Doctor name *</label>
+                                        <input type="text" class="form-control form-control-sm" name="rx_doctor_name" value="{{ old('rx_doctor_name') }}"></div>
+                                    <div class="col-md-3"><label class="form-label">Doctor reg. no (controlled drugs)</label>
+                                        <input type="text" class="form-control form-control-sm" name="rx_doctor_reg_no" value="{{ old('rx_doctor_reg_no') }}"></div>
+                                    <div class="col-md-3"><label class="form-label">Prescription no</label>
+                                        <input type="text" class="form-control form-control-sm" name="rx_prescription_no" value="{{ old('rx_prescription_no') }}"></div>
+                                    <div class="col-md-3"><label class="form-label">Prescription date</label>
+                                        <input type="date" class="form-control form-control-sm" name="rx_prescription_date" value="{{ old('rx_prescription_date') }}"></div>
+                                    <div class="col-md-6"><label class="form-label">Notes</label>
+                                        <input type="text" class="form-control form-control-sm" name="rx_notes" value="{{ old('rx_notes') }}"></div>
+                                </div>
+                            </div>
                         </div>
                         <div class="form-group">
                             <label for="remarks">{{ __('Remarks') }}</label>
@@ -1363,4 +1384,45 @@ function fetchProductDetails(productID) {
     if (sessionDeliveryChallan) {
         window.open("{{ route('sales_challan_details_pdf', '') }}/" + sessionDeliveryChallan, '_blank');
     }
+</script>
+
+<script>
+    // Products are searched on the server (40k+ items) instead of being rendered into the page.
+    document.addEventListener('DOMContentLoaded', function () {
+        $('#changeProduct').select2({
+            width: '100%',
+            minimumInputLength: 0,
+            placeholder: 'Search product by name, generic or code',
+            allowClear: false,
+            ajax: {
+                url: "{{ route('products.search') }}",
+                dataType: 'json',
+                delay: 250,
+                data: function (params) {
+                    return { q: params.term || '', page: params.page || 1, saleable: 1 };
+                },
+                processResults: function (data) {
+                    return { results: data.results, pagination: data.pagination };
+                }
+            }
+        });
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Rx products: reveal the prescription card; show FEFO batches (earliest expiry is sold first)
+        $('#changeProduct').on('select2:select', function (e) {
+            var d = e.params.data || {};
+            if (d.rx || d.controlled) { $('#rx_card').removeClass('d-none'); }
+            $('#batch_info').text('');
+            fetch("{{ url('pharmacy/product_batches') }}/" + d.id)
+                .then(function (r) { return r.json(); })
+                .then(function (batches) {
+                    if (!batches.length) { return; }
+                    $('#batch_info').text('Batches (FEFO): ' + batches.slice(0, 4).map(function (b) {
+                        return (b.batch_no || 'no batch') + ' exp ' + (b.expiry_date || '-') + ' qty ' + b.remaining;
+                    }).join(' | '));
+                }).catch(function () {});
+        });
+    });
 </script>

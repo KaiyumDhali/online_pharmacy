@@ -207,7 +207,8 @@
                                         </div>
                                     </div>
                                 </div> --}}
-                                <div class="col-12 col-md-6">
+                                @include('pages.product.products._pharmacy-fields', ['product' => $product ?? null])
+                                    <div class="col-12 col-md-6">
                                     <div class="card-body pt-0 pb-5">
                                         <div class="product fv-row fv-plugins-icon-container">
                                             <label class=" form-label">Pack Size</label>

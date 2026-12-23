@@ -78,8 +78,8 @@
                                 </svg>
                             </span>
                             <!--end::Svg Icon-->
-                            <input type="text" data-kt-ecommerce-order-filter="search"
-                                class="form-control form-control-solid w-250px ps-14 p-2" placeholder="Search Report" />
+                            <input type="text" id="product_search" autocomplete="off"
+                                class="form-control form-control-solid w-250px ps-14 p-2" placeholder="Search name, generic, code, barcode" />
                         </div>
                         <!--end::Search-->
                         <!--begin::Export buttons-->
@@ -96,7 +96,7 @@
                         <div class="w-150px">
                             <select class="form-select p-2 form-select-solid" data-control="select2"
                                 data-hide-search="true" data-placeholder="Status"
-                                data-kt-ecommerce-order-filter="status">
+                                id="product_status">
                                 <option value="all"> Status</option>
                                 <option value="Active">Active</option>
                                 <option value="Disabled">Disabled</option>
@@ -165,13 +165,12 @@
                 <div class="card-body pt-0">
                     <!--begin::Table-->
                     <table class="table table-bordered align-middle table-row-dashed fs-6 gy-5"
-                        id="kt_ecommerce_report_customer_orders_table">
-                        <!--begin::Table head-->
+                        id="product_table">
                         <thead class="bg-gray-200">
-                            <!--begin::Table row-->
                             <tr class="text-start fw-bold fs-7 text-uppercase gs-0 ">
                                 <th style="width: 20px">ID</th>
                                 <th class="min-w-100px">Product Name</th>
+                                <th class="min-w-100px">Generic</th>
                                 <th style="width: 60px">Status</th>
                                 <th class="w-100px">Code</th>
                                 <th style="width: 50px">Unit</th>
@@ -181,62 +180,8 @@
                                 <th style="width: 110px">Sales Price</th>
                                 <th class="text-end" style="width: 300px">Actions</th>
                             </tr>
-                            <!--end::Table row-->
                         </thead>
-                        <!--end::Table head-->
-                        <!--begin::Table body-->
-                        <tbody class="fw-semibold text-gray-600">
-                            @foreach ($products as $product)
-                                <tr>
-                                    <td>
-                                        <a>{{ $product->id }}</a>
-                                    </td>
-                                    <td>
-                                        <a class="text-dark text-hover-primary">{{ $product->product_name }}</a>
-                                    </td>
-                                    <td>
-                                        <div class="badge badge-light-{{ $product->status == 1 ? 'success' : 'info' }}">
-                                            {{ $product->status == 1 ? 'Active' : 'Disabled' }}</div>
-                                    </td>
-                                    <td>
-                                        @if (!is_null($product) && !is_null($product->product_code))
-                                            <span class="">
-                                                <span class="">{{ $product->product_code }}</span>
-                                                {!! DNS1D::getBarcodeHTML($product->product_code, 'C128', 1.5, 30, 'black') !!}
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td>{{ $product->unit_name }}</td>
-                                    <td>{{ $product->type_name }}</td>
-                                    <td>{{ $product->category_name }}</td>
-                                    <td>{{ $product->purchase_price }}</td>
-                                    <td>{{ $product->sales_price }}</td>
-
-                                    <td class="text-end">
-                                        <div class="d-flex flex-row-reverse">
-                                            @can('barcode print')
-                                                <a class="btn btn-sm btn-primary py-2 mx-1" target="_blank"
-                                                    href="{{ route('barcode_pdf', $product->id) }}"
-                                                    class="menu-link px-3">Barcode Print</a>
-                                            @endcan
-                                            @can('read product')
-                                                <a class="btn btn-sm btn-info py-2 mx-1"
-                                                    href="{{ route('products.show', $product->id) }}"
-                                                    class="menu-link px-3">View</a>
-                                            @endcan
-                                            @can('write product')
-                                                <a class="btn btn-sm py-2 mx-1"
-                                                style="background-color:#0981AA; color:white !important;"
-                                                    href="{{ route('products.edit', $product->id) }}"
-                                                    class="menu-link px-3">Edit</a>
-                                            @endcan
-
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                        <!--end::Table body-->
+                        <tbody class="fw-semibold text-gray-600"></tbody>
                     </table>
                     <!--end::Table-->
                 </div>
@@ -320,6 +265,44 @@
 
 
 </x-default-layout>
+<script type="text/javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        // Server-side processing: only the visible page (25-100 rows) is ever loaded, even with 40,000+ products.
+        var table = $('#product_table').DataTable({
+            processing: true,
+            serverSide: true,
+            searchDelay: 400,
+            pageLength: 25,
+            lengthMenu: [25, 50, 100],
+            dom: 'rtip',
+            order: [[0, 'desc']],
+            ajax: {
+                url: "{{ route('products.data') }}",
+                data: function (d) { d.status = $('#product_status').val(); }
+            },
+            columns: [
+                {data: 'id', name: 'products.id'},
+                {data: 'product_name', name: 'products.product_name'},
+                {data: 'generic_name', name: 'products.generic_name', defaultContent: ''},
+                {data: 'status', name: 'products.status', orderable: false, searchable: false},
+                {data: 'product_code', name: 'products.product_code'},
+                {data: 'unit_name', name: 'product_units.unit_name', defaultContent: ''},
+                {data: 'type_name', name: 'product_types.type_name', defaultContent: ''},
+                {data: 'category_name', name: 'product_categories.category_name', defaultContent: ''},
+                {data: 'purchase_price', name: 'products.purchase_price'},
+                {data: 'sales_price', name: 'products.sales_price'},
+                {data: 'actions', orderable: false, searchable: false, className: 'text-end'}
+            ]
+        });
+        var timer;
+        $('#product_search').on('keyup', function () {
+            clearTimeout(timer);
+            var v = this.value;
+            timer = setTimeout(function () { table.search(v).draw(); }, 400);
+        });
+        $('#product_status').on('change', function () { table.draw(); });
+    });
+</script>
 <script type="text/javascript">
     // Show success message after form submission
     // document.addEventListener('DOMContentLoaded', function() {

@@ -26,6 +26,7 @@ use App\Http\Controllers\Product\ProductServiceController;
 use App\Http\Controllers\Product\WarehouseController;
 use App\Http\Controllers\Product\StockController;
 use App\Http\Controllers\Product\ProductController;
+use App\Http\Controllers\Pharmacy\PharmacyController;
 use App\Http\Controllers\Product\ProductSettingsController;
 use App\Http\Controllers\Product\ProductTypeController;
 use App\Http\Controllers\Product\ProductFragranceController;
@@ -366,6 +367,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Stock route --------------------------
         Route::get('stock_report', [StockController::class, 'stock'])->name('stock_report');
         Route::get('stock_report_pdf', [StockController::class, 'stock_pdf'])->name('stock_report_pdf');
+        Route::get('stock_report_data', [StockController::class, 'stockData'])->name('stock_report_data');
 
 
 
@@ -388,6 +390,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('allColor', [ProductOrderController::class, 'allColor'])->name('allColor');
         Route::get('/get-colors', 'ProductOrderController@allColor');
 
+        Route::get('product_list_data', [ProductController::class, 'data'])->name('products.data');
+        Route::get('product_search', [ProductController::class, 'search'])->name('products.search');
+        Route::get('product_alternatives/{id}', [ProductController::class, 'alternatives'])->name('products.alternatives');
         Route::resource('products', ProductController::class);
 
         Route::get('barcode_pdf/{id}', [ProductController::class, 'barcode_pdf'])->name('barcode_pdf');
@@ -432,6 +437,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Production
+    // pharmacy pages (expiry, low stock, prescriptions)
+    Route::prefix('pharmacy')->group(function () {
+        Route::get('dashboard', [PharmacyController::class, 'dashboard'])->name('pharmacy.dashboard');
+        Route::get('expiry', [PharmacyController::class, 'expiry'])->name('pharmacy.expiry');
+        Route::get('expiry_data', [PharmacyController::class, 'expiryData'])->name('pharmacy.expiry_data');
+        Route::get('low_stock', [PharmacyController::class, 'lowStock'])->name('pharmacy.low_stock');
+        Route::get('low_stock_data', [PharmacyController::class, 'lowStockData'])->name('pharmacy.low_stock_data');
+        Route::get('prescriptions', [PharmacyController::class, 'prescriptions'])->name('pharmacy.prescriptions');
+        Route::get('prescriptions_data', [PharmacyController::class, 'prescriptionsData'])->name('pharmacy.prescriptions_data');
+        Route::get('product_batches/{productId}', [PharmacyController::class, 'productBatches'])->name('pharmacy.product_batches');
+    });
+
     Route::prefix('production')->group(function () {
         Route::resource('billofmaterials', ProductionBillOfMatrialController::class);
         Route::get('billofmaterials/productDetails/{id}', [ProductionBillOfMatrialController::class, 'billOfMatrialProductDetails']);

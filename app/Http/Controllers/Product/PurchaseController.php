@@ -40,7 +40,7 @@ class PurchaseController extends Controller
     public function index()
     {
         $warehouses = Warehouse::where('status', 1)->get();
-        $products = Product::where('is_purchaseable', 1)->where('status', 1)->get();
+        $products = []; // products are searched via AJAX (products.search); never load the whole catalogue
         $units = ProductUnit::get();
         $suppliers = Supplier::where('status', 1)->get();
         $supplierAccounts = FinanceAccount::where('account_status', 1)->where('account_group_code', '400010001')->get();
@@ -588,7 +588,7 @@ public function store(Request $request)
     public function purchaseInvoiceEdit($invoiceNo)
     {
         $warehouses = Warehouse::where('status', 1)->get();
-        $products = Product::where('is_purchaseable', 1)->where('status', 1)->get();
+        $products = []; // products are searched via AJAX (products.search); never load the whole catalogue
         $units = ProductUnit::get();
         // $suppliers = Supplier::where('status', 1)->get();
         $supplierAccounts = FinanceAccount::where('account_status', 1)->where('account_group_code', '400010001')->get();
@@ -659,6 +659,12 @@ public function store(Request $request)
         DB::beginTransaction();
         try {
             // Delete multiple rows from the stocks table where invoice_no matches
+            // keep batch / expiry of the rows being replaced (the edit form has no batch inputs)
+            $oldBatches = [];
+            foreach (Stock::where('invoice_no', $invoiceNo)->get(['product_id', 'batch_no', 'expiry_date']) as $old) {
+                $oldBatches[$old->product_id][] = ['batch_no' => $old->batch_no, 'expiry_date' => $old->expiry_date];
+            }
+
             Stock::where('invoice_no', $invoiceNo)->delete();
 
             // Delete multiple rows from the finance_transactions table where invoice_no matches
@@ -691,6 +697,9 @@ public function store(Request $request)
                 //         ->update(['purchase_price' => $stockPrice]);
                 // }
 
+                $batchInfo = isset($oldBatches[$productId]) ? array_shift($oldBatches[$productId]) : null;
+                $stockIn->batch_no = $request->input('table_batch_no')[$key] ?? ($batchInfo['batch_no'] ?? null);
+                $stockIn->expiry_date = $request->input('table_expiry_date')[$key] ?? ($batchInfo['expiry_date'] ?? null);
                 $stockIn->warehouse_id = $warehouseId;
                 $stockIn->invoice_no = $purchaseNumber;
                 $stockIn->stock_type = 'In';

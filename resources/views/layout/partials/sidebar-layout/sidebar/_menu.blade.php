@@ -527,6 +527,53 @@
                 @endcanany
                 {{-- End: Product Menu item --}}
 
+    {{-- Add: Pharmacy (expiry, batches, low stock, prescriptions) --}}
+    @canany(['read stock report'])
+    <div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('pharmacy.*') ? 'here show' : '' }}">
+        <span class="menu-link">
+            <i class="bi bi-capsule fs-2"></i>
+            <span class="menu-title ms-4"> Pharmacy</span>
+            <span class="menu-arrow"></span>
+        </span>
+        <div class="menu-sub menu-sub-accordion">
+            @can('read stock report')
+            <div class="menu-item">
+                <a class="menu-link {{ request()->routeIs('pharmacy.dashboard') ? 'active' : '' }}" href="{{ route('pharmacy.dashboard') }}">
+                    <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                    <span class="menu-title">Pharmacy Dashboard</span>
+                </a>
+            </div>
+            @endcan
+            @can('read stock report')
+            <div class="menu-item">
+                <a class="menu-link {{ request()->routeIs('pharmacy.expiry') ? 'active' : '' }}" href="{{ route('pharmacy.expiry') }}">
+                    <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                    <span class="menu-title">Expiry & Batch Stock</span>
+                </a>
+            </div>
+            @endcan
+            @can('read stock report')
+            <div class="menu-item">
+                <a class="menu-link {{ request()->routeIs('pharmacy.low_stock') ? 'active' : '' }}" href="{{ route('pharmacy.low_stock') }}">
+                    <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                    <span class="menu-title">Low Stock / Reorder</span>
+                </a>
+            </div>
+            @endcan
+            @can('read stock report')
+            <div class="menu-item">
+                <a class="menu-link {{ request()->routeIs('pharmacy.prescriptions') ? 'active' : '' }}" href="{{ route('pharmacy.prescriptions') }}">
+                    <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
+                    <span class="menu-title">Prescription Register</span>
+                </a>
+            </div>
+            @endcan
+        </div>
+    </div>
+    @endcanany
+    {{-- End: Pharmacy --}}
+
+
                 {{-- Add: Product item --}}
                 {{-- @canany(['read requisition'])
                     <div data-kt-menu-trigger="click"
