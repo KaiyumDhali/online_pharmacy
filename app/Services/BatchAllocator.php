@@ -48,13 +48,28 @@ class BatchAllocator
     /**
      * Split a sale quantity over batches, earliest expiry first.
      * Returns a list of [batch_no, expiry_date, qty]. Quantity that cannot be covered by
-     * known batches is returned as a final row with null batch/expiry (keeps old behaviour
-     * for products that are not batch tracked, never blocks a sale).
+     * known batches is returned as a final row with null batch/expiry (products that are
+     * not batch tracked). Throws if the sellable (non-expired) stock is too low.
      */
     public static function allocate(int $productId, float $qty, ?int $warehouseId = null): array
     {
         $allocations = [];
         $left = round($qty, 2);
+
+        // never sell expired or non-existent stock
+        $stock = Stock::query()->where('product_id', $productId)
+            ->when($warehouseId, fn ($q) => $q->where('warehouse_id', $warehouseId))
+            ->lockForUpdate()->get(['stock_in_quantity', 'stock_out_quantity']);
+        $expired = self::batches($productId, $warehouseId, true)
+            ->filter(fn ($r) => !empty($r->expiry_date) && $r->expiry_date < date('Y-m-d'))
+            ->sum('remaining');
+        $sellable = round($stock->sum('stock_in_quantity') - $stock->sum('stock_out_quantity') - $expired, 2);
+        if ($left > $sellable) {
+            $name = \App\Models\Product::whereKey($productId)->value('product_name');
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'error' => "Not enough sellable stock for {$name}. Available: " . max($sellable, 0),
+            ]);
+        }
 
         foreach (self::batches($productId, $warehouseId, false, false) as $batch) {
             if ($left <= 0) {

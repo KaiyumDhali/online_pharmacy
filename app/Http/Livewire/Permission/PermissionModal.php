@@ -50,6 +50,8 @@ class PermissionModal extends Component
 
     public function submit()
     {
+        abort_unless(auth()->user()->can('write user management'), 403);
+
         $this->validate();
 
         $this->permission->name = strtolower($this->name);
@@ -63,6 +65,8 @@ class PermissionModal extends Component
 
     public function delete($name)
     {
+        abort_unless(auth()->user()->can('write user management'), 403);
+
         $permission = Permission::where('name', $name)->first();
 
         if (!is_null($permission)) {

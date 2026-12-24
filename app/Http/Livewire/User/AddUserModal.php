@@ -56,6 +56,8 @@ class AddUserModal extends Component
 
     public function submit()
     {
+        abort_unless(auth()->user()->can('write user management'), 403);
+
         // Validate the form input data
         $this->validate();
 
@@ -72,7 +74,7 @@ class AddUserModal extends Component
             }
 
             if (!$this->edit_mode) {
-                $data['password'] = Hash::make($this->email);
+                $data['password'] = Hash::make(\Illuminate\Support\Str::random(32));
             }
 
             // Create a new user record in the database
@@ -104,6 +106,8 @@ class AddUserModal extends Component
 
     public function deleteUser($id)
     {
+        abort_unless(auth()->user()->can('write user management'), 403);
+
         // Prevent deletion of current user
         if ($id == Auth::id()) {
             $this->emit('error', 'User cannot be deleted');
@@ -119,6 +123,8 @@ class AddUserModal extends Component
 
     public function updateUser($id)
     {
+        abort_unless(auth()->user()->can('write user management'), 403);
+
         $this->edit_mode = true;
 
         $user = User::find($id);

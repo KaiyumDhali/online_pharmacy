@@ -80,8 +80,8 @@ class SalesController extends Controller
 
         DB::beginTransaction();
         try {
-            // get voucher_no
-            $voucher = DB::table('invoiceno')->first('voucher_no');
+            // get voucher_no (row lock stops two sales getting the same number)
+            $voucher = DB::table('invoiceno')->lockForUpdate()->first();
             $getCrVoucherNo = $voucher->voucher_no;
             $voucherNo = '01SV' . str_pad($getCrVoucherNo, 6, '0', STR_PAD_LEFT);
             DB::table('invoiceno')->update([
@@ -611,6 +611,9 @@ class SalesController extends Controller
                 ]);
             }
             DB::commit();
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            DB::rollback();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollback();
             return back()->withErrors(['error' => 'Ops ! Could Not add Sales history. DB transaction lost']);
@@ -819,19 +822,14 @@ class SalesController extends Controller
 
         DB::beginTransaction();
         try {
+            // keep the original cost price, otherwise profit reports break
+            $oldCost = Stock::where('invoice_no', $invoiceNo)->pluck('purchase_price', 'product_id');
             // Delete multiple rows from the stocks table where invoice_no matches
             Stock::where('invoice_no', $invoiceNo)->delete();
 
             // Delete multiple rows from the finance_transactions table where invoice_no matches
             FinanceTransaction::where('invoice_no', $invoiceNo)->delete();
 
-            DB::commit(); // Commit the transaction if all deletions succeed
-        } catch (\Exception $e) {
-            DB::rollBack(); // Rollback the transaction if any error occurs
-            // Log the error if needed or handle exceptions (optional)
-        }
-
-        try {
             $salesProductData = [];
             foreach ($request->get('table_product_id') as $key => $productId) {
                 $warehouseId = $request->input('table_warehouse_id')[$key];
@@ -863,6 +861,7 @@ class SalesController extends Controller
                     $stockOut->invoice_no = $salesNumber;
                     $stockOut->product_id = $productId;
                     $stockOut->customer_id = $customerId;
+                    $stockOut->purchase_price = ($oldCost[$productId] ?? 0) ?: ($product->purchase_price ?? 0);
                     $stockOut->stock_in_quantity = 0;
                     $stockOut->stock_out_quantity = $alloc['qty'];
                     $stockOut->stock_out_unit_price = $stockPrice;
@@ -985,6 +984,9 @@ class SalesController extends Controller
                 ]);
             }
             DB::commit();
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            DB::rollBack();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollback();
             return back()->withErrors(['error' => 'Ops ! Could Not add Sales history. DB transaction lost']);

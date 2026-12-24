@@ -152,7 +152,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 
 // for cache clear with button
-    Route::middleware(['auth'])->get('/admin/clear-cache', function () {
+    Route::middleware('permission:write user management')->get('/admin/clear-cache', function () {
         Artisan::call('optimize:clear');
         return back()->with('status', '✅ All caches cleared!');
     })->name('admin.clear-cache');
@@ -163,12 +163,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     // Route::get('/ceo/notifications', [CEOController::class, 'getNotifications'])->name('ceo.notifications');
 
-    Route::name('user-management.')->group(function () {
+    Route::name('user-management.')->middleware('permission:read user management')->group(function () {
         Route::resource('/user-management/users', UserManagementController::class);
         Route::resource('/user-management/roles', RoleManagementController::class);
         Route::resource('/user-management/permissions', PermissionManagementController::class);
 
-        Route::post('/user-management/users/change-password/{user}', [UserManagementController::class, 'updatePassword'])->name('users.changePassword');
+        Route::post('/user-management/users/change-password/{user}', [UserManagementController::class, 'updatePassword'])->name('users.changePassword')->middleware('permission:write user management');
     });
 
 
@@ -799,6 +799,6 @@ Route::get('/error', function () {
     abort(500);
 });
 
-Route::get('/auth/redirect/{provider}', [SocialiteController::class, 'redirect']);
+// Social login removed: it let any social account create a user here.
 
 require __DIR__ . '/auth.php';

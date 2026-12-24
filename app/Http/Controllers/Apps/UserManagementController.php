@@ -26,7 +26,9 @@ class UserManagementController extends Controller
         //     'new_password' => 'required|min:8|confirmed', // expects new_password_confirmation field too
         // ]);
 
-        $user = User::find($id);
+        $request->validate(['new_password' => 'required|string|min:8']);
+
+        $user = User::findOrFail($id);
 
         // $user = User::where('id', $id)->first();
         // $user = Auth::user();

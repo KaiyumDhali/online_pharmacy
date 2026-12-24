@@ -76,6 +76,8 @@ class RoleModal extends Component
     // This function submits the form and updates the role's permissions.
     public function submit()
     {
+        abort_unless(auth()->user()->can('write user management'), 403);
+
         $this->validate();
 
         $this->role->name = $this->name;
