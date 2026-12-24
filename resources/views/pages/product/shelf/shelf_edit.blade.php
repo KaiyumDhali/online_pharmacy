@@ -106,7 +106,7 @@
                                     Cancel
                                 </a>
 
-                                <button type="submit" class="btn btn-sm btn-primary">
+                                <button type="submit" class="btn btn-sm" style="background-color:#0E8F7E; color:white !important;">
                                     <span class="indicator-label">Update</span>
                                     <span class="indicator-progress">Please wait...
                                         <span class="spinner-border spinner-border-sm align-middle ms-2"></span>

@@ -76,7 +76,7 @@
                         <!-- Add Button -->
                         @can('create product')
                             <a href="{{ route('rack.create') }}" class="btn btn-sm"
-                                style="background-color:#0981AA; color:white !important;">
+                                style="background-color:#0E8F7E; color:white !important;">
                                 Add Rack
                             </a>
                         @endcan
@@ -117,7 +117,7 @@
                                     @can('write product')
                                         <td class="text-end">
                                             <a href="{{ route('rack.edit', $rack->id) }}" class="btn btn-sm hover-scale p-2"
-                                                style="background-color:#0981AA; color:white !important;" title="Edit">
+                                                style="background-color:#0E8F7E; color:white !important;" title="Edit">
                                                 <i class="bi bi-check2-square fs-2"></i>
                                             </a>
                                         </td>
