@@ -163,21 +163,37 @@ class SalesController extends Controller
                 }
             
                 if ($stockReturnQuantity > 0) {
-                    $stockOut->stock_date = $salesDate;
-                    $stockOut->stock_type = 'In'; // Return
-                    $stockOut->invoice_no = $salesNumber;
-                    $stockOut->product_id = $productId;
-                    $stockOut->customer_id = $customerId;
-                    $stockOut->stock_out_quantity = 0;
-                    $stockOut->stock_in_quantity = $stockReturnQuantity;
-                    $stockOut->stock_in_unit_price = $stockPrice;
-                    $stockOut->stock_in_discount = $stockDiscount;
-                    $stockOut->stock_in_total_amount = $stockReturnTotal;
-                    $stockOut->done_by = $done_by;
-                    $stockOut->status = 1;
-                    $stockOut->remarks = $remarks;
-                    $stockOut->save();
-            
+                    $back = fn ($r) => Stock::where('product_id', $productId)->where('stock_type', 'In')
+                        ->where('invoice_no', $salesNumber)->where('batch_no', $r->batch_no)
+                        ->where('expiry_date', $r->expiry_date)->where('warehouse_id', $r->warehouse_id)->sum('stock_in_quantity');
+                    $left = (float) $stockReturnQuantity;
+                    $sold = Stock::where('invoice_no', $invoiceNo)->where('product_id', $productId)
+                        ->selectRaw('batch_no, expiry_date, warehouse_id, MAX(purchase_price) AS purchase_price, SUM(stock_out_quantity) AS qty')
+                        ->groupBy('batch_no', 'expiry_date', 'warehouse_id')->get();
+                    foreach ($sold as $row) {
+                        $take = min($left, $row->qty - $back($row));
+                        if ($take <= 0) continue;
+                        $left -= $take;
+                        $in = new Stock();
+                        $in->stock_date = $salesDate;
+                        $in->stock_type = 'In';
+                        $in->invoice_no = $salesNumber;
+                        $in->product_id = $productId;
+                        $in->customer_id = $customerId;
+                        $in->batch_no = $row->batch_no;
+                        $in->expiry_date = $row->expiry_date;
+                        $in->warehouse_id = $row->warehouse_id;
+                        $in->purchase_price = $row->purchase_price;
+                        $in->stock_out_quantity = 0;
+                        $in->stock_in_quantity = $take;
+                        $in->stock_in_unit_price = $stockPrice;
+                        $in->stock_in_total_amount = round($stockReturnTotal * $take / $stockReturnQuantity, 2);
+                        $in->done_by = $done_by;
+                        $in->status = 1;
+                        $in->remarks = $remarks;
+                        $in->save();
+                    }
+
                     $salesProductData[] = "Name:$productName, Qty:$stockReturnQuantity X $stockPrice, Total:$stockReturnTotal\n";
                 }
             }
@@ -425,7 +441,7 @@ class SalesController extends Controller
         DB::beginTransaction();
         try {
             // get voucher_no
-            $voucher = DB::table('invoiceno')->first('voucher_no');
+            $voucher = DB::table('invoiceno')->lockForUpdate()->first('voucher_no');
             $getCrVoucherNo = $voucher->voucher_no;
             $voucherNo = '01SV' . str_pad($getCrVoucherNo, 6, '0', STR_PAD_LEFT);
             DB::table('invoiceno')->update([
@@ -433,7 +449,7 @@ class SalesController extends Controller
             ]);
 
             // get sales_no
-            $salesNo = DB::table('invoiceno')->first('sales_no');
+            $salesNo = DB::table('invoiceno')->lockForUpdate()->first('sales_no');
             $getSalesNo = $salesNo->sales_no;
             $salesNumber = 'INV' . str_pad($getSalesNo, 6, '0', STR_PAD_LEFT);
             DB::table('invoiceno')->update([
@@ -441,7 +457,7 @@ class SalesController extends Controller
             ]);
 
             // get delivery_challan_no
-            $deliveryChallanNo = DB::table('invoiceno')->first('delivery_challan_no');
+            $deliveryChallanNo = DB::table('invoiceno')->lockForUpdate()->first('delivery_challan_no');
             $getDeliveryChallanNo = $deliveryChallanNo->delivery_challan_no;
             $deliveryChallanNumber = 'CHA' . str_pad($getDeliveryChallanNo, 6, '0', STR_PAD_LEFT);
             DB::table('invoiceno')->update([
@@ -472,6 +488,7 @@ class SalesController extends Controller
                     $remainingDiscount = round($remainingDiscount - $rowDiscount, 2);
 
                     $stockOut = new Stock();
+                    $stockOut->warehouse_id = $alloc['warehouse_id'];
                     $stockOut->stock_date = $salesDate;
                     $stockOut->stock_type = 'Out';
                     $stockOut->delivery_challan_no = $deliveryChallanNumber;
@@ -854,7 +871,7 @@ class SalesController extends Controller
                     $remainingDiscount = round($remainingDiscount - $rowDiscount, 2);
 
                     $stockOut = new Stock();
-                    $stockOut->warehouse_id = $warehouseId;
+                    $stockOut->warehouse_id = $alloc['warehouse_id'] ?? $warehouseId;
                     $stockOut->stock_date = $salesDate;
                     $stockOut->stock_type = 'Out';
                     $stockOut->delivery_challan_no = $deliveryChallanNumber;

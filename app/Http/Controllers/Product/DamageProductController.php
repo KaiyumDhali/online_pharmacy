@@ -83,7 +83,7 @@ class DamageProductController extends Controller
         }
 
         // get damage_no
-        $damageNo = DB::table('invoiceno')->first('damage_no');
+        $damageNo = DB::table('invoiceno')->lockForUpdate()->first('damage_no');
         $getDamageNo = $damageNo->damage_no;
         $damageNumber = 'DAM' . str_pad($getDamageNo, 6, '0', STR_PAD_LEFT);
         DB::table('invoiceno')->update([

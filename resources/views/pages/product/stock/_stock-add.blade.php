@@ -146,16 +146,16 @@
                                          <!-- Radio Button -->
                                         <div class="form-group col-md-2 my-3">
                                             <label class="d-block">{{ __('Include Batch & Expiry') }}</label>
-                                            <input type="checkbox" id="includeBatchExpiry" name="batch_expiry" value="1">
+                                            <input type="checkbox" id="includeBatchExpiry" name="batch_expiry" value="1" checked>
                                         </div>
 
                                         <!-- Hidden Batch and Expiry Fields -->
-                                        <div class="form-group col-md-2 my-3 d-none" id="batchNoField">
+                                        <div class="form-group col-md-2 my-3" id="batchNoField">
                                             <label for="batch_no">{{ __('Batch No') }}</label>
                                             <input type="text" class="form-control form-control-sm" id="batch_no" name="batch_no">
                                         </div>
 
-                                        <div class="form-group col-md-2 my-3 d-none" id="expiryDateField">
+                                        <div class="form-group col-md-2 my-3" id="expiryDateField">
                                             <label for="expiry_date">{{ __('Expiry Date') }}</label>
                                             <input type="date" class="form-control form-control-sm" id="expiry_date" name="expiry_date">
                                         </div>

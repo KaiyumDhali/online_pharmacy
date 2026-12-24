@@ -71,24 +71,45 @@ class BatchAllocator
             ]);
         }
 
-        foreach (self::batches($productId, $warehouseId, false, false) as $batch) {
-            if ($left <= 0) {
-                break;
-            }
-            if (empty($batch->batch_no) && empty($batch->expiry_date)) {
-                continue; // un-batched bucket is handled by the remainder below
-            }
-            $take = round(min($left, (float) $batch->remaining), 2);
-            if ($take > 0) {
-                $allocations[] = ['batch_no' => $batch->batch_no, 'expiry_date' => $batch->expiry_date, 'qty' => $take];
-                $left = round($left - $take, 2);
-            }
-        }
+        $today = date('Y-m-d');
+        $rows = Stock::query()->where('product_id', $productId)
+            ->selectRaw('warehouse_id, batch_no, expiry_date, SUM(stock_in_quantity) - SUM(stock_out_quantity) AS remaining')
+            ->groupBy('warehouse_id', 'batch_no', 'expiry_date')->get();
+        $allocations = self::split($rows->all(), $left, $today, $warehouseId);
+        $left = round($left - array_sum(array_column($allocations, 'qty')), 2);
 
         if ($left > 0) {
-            $allocations[] = ['batch_no' => null, 'expiry_date' => null, 'qty' => $left];
+            $allocations[] = ['batch_no' => null, 'expiry_date' => null, 'warehouse_id' => $warehouseId, 'qty' => $left];
         }
 
         return $allocations;
+    }
+
+    /** FEFO split across warehouses. A batch is also capped by its total over all warehouses,
+     *  because older sales were saved without a warehouse. */
+    public static function split(array $rows, float $qty, string $today, ?int $warehouseId = null): array
+    {
+        $key = fn ($r) => $r->batch_no . '|' . $r->expiry_date;
+        $total = [];
+        foreach ($rows as $r) {
+            $total[$key($r)] = ($total[$key($r)] ?? 0) + $r->remaining;
+        }
+        usort($rows, fn ($a, $b) => strcmp($a->expiry_date ?: '9999-12-31', $b->expiry_date ?: '9999-12-31'));
+
+        $out = [];
+        foreach ($rows as $r) {
+            if (!$r->warehouse_id || ($warehouseId && $r->warehouse_id != $warehouseId)
+                || ($r->expiry_date && $r->expiry_date < $today)) {
+                continue;
+            }
+            $take = round(min($qty, $r->remaining, $total[$key($r)]), 2);
+            if ($take <= 0) {
+                continue;
+            }
+            $out[] = ['batch_no' => $r->batch_no, 'expiry_date' => $r->expiry_date, 'warehouse_id' => $r->warehouse_id, 'qty' => $take];
+            $total[$key($r)] -= $take;
+            $qty = round($qty - $take, 2);
+        }
+        return $out;
     }
 }

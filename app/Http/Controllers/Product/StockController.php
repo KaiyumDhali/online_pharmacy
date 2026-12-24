@@ -308,7 +308,7 @@ public function productDetails($id)
         try {
 
             // get transferInvoice
-            $consumeNo = DB::table('invoiceno')->first('consume_product_no');
+            $consumeNo = DB::table('invoiceno')->lockForUpdate()->first('consume_product_no');
             $getConsumeNo = $consumeNo->consume_product_no;
             $consumeInvoice = 'RMC' . str_pad($getConsumeNo, 6, '0', STR_PAD_LEFT);
             DB::table('invoiceno')->update([
@@ -611,7 +611,7 @@ public function productDetails($id)
         try {
 
             // get transferInvoice
-            $receiveNo = DB::table('invoiceno')->first('finish_product_no');
+            $receiveNo = DB::table('invoiceno')->lockForUpdate()->first('finish_product_no');
             $getReceiveNo = $receiveNo->finish_product_no;
             $receiveInvoice = 'FPR' . str_pad($getReceiveNo, 6, '0', STR_PAD_LEFT);
             DB::table('invoiceno')->update([
@@ -619,7 +619,7 @@ public function productDetails($id)
             ]);
 
             // get delivery_challan_no
-            // $deliveryChallanNo = DB::table('invoiceno')->first('delivery_challan_no');
+            // $deliveryChallanNo = DB::table('invoiceno')->lockForUpdate()->first('delivery_challan_no');
             // $getDeliveryChallanNo = $deliveryChallanNo->delivery_challan_no;
             // $deliveryChallanNumber = 'CHA' . str_pad($getDeliveryChallanNo, 6, '0', STR_PAD_LEFT);
             // DB::table('invoiceno')->update([

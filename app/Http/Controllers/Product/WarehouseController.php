@@ -71,7 +71,7 @@ class WarehouseController extends Controller
         try {
 
             // get transferInvoice
-            $transferNo = DB::table('invoiceno')->first('transfer_no');
+            $transferNo = DB::table('invoiceno')->lockForUpdate()->first('transfer_no');
             $getTransferNo = $transferNo->transfer_no;
             $transferInvoice = 'TRN' . str_pad($getTransferNo, 6, '0', STR_PAD_LEFT);
             DB::table('invoiceno')->update([
@@ -79,7 +79,7 @@ class WarehouseController extends Controller
             ]);
 
             // get delivery_challan_no
-            $deliveryChallanNo = DB::table('invoiceno')->first('delivery_challan_no');
+            $deliveryChallanNo = DB::table('invoiceno')->lockForUpdate()->first('delivery_challan_no');
             $getDeliveryChallanNo = $deliveryChallanNo->delivery_challan_no;
             $deliveryChallanNumber = 'CHA' . str_pad($getDeliveryChallanNo, 6, '0', STR_PAD_LEFT);
             DB::table('invoiceno')->update([
@@ -295,7 +295,7 @@ class WarehouseController extends Controller
         try {
 
             // get delivery_challan_no
-            // $deliveryChallanNo = DB::table('invoiceno')->first('delivery_challan_no');
+            // $deliveryChallanNo = DB::table('invoiceno')->lockForUpdate()->first('delivery_challan_no');
             // $getDeliveryChallanNo = $deliveryChallanNo->delivery_challan_no;
             // $deliveryChallanNumber = 'CHA' . str_pad($getDeliveryChallanNo, 6, '0', STR_PAD_LEFT);
             // DB::table('invoiceno')->update([

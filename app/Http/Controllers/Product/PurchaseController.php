@@ -86,6 +86,8 @@ public function store(Request $request)
         'supplier_id' => 'required',
         'givenAmount' => 'required',
         'table_product_id' => 'required',
+        'table_batch_no.*' => 'required',
+        'table_expiry_date.*' => 'required|date|after:today',
     ]);
 
     if ($validator->fails()) {
@@ -133,11 +135,11 @@ public function store(Request $request)
     DB::beginTransaction();
     try {
         // ---- Generate Voucher & Purchase Number ----
-        $crVoucher = DB::table('invoiceno')->first('cr_voucher_no');
+        $crVoucher = DB::table('invoiceno')->lockForUpdate()->first('cr_voucher_no');
         $crVoucherNo = '01PV' . str_pad($crVoucher->cr_voucher_no, 6, '0', STR_PAD_LEFT);
         DB::table('invoiceno')->update(['cr_voucher_no' => $crVoucher->cr_voucher_no + 1]);
 
-        $purchaseNo = DB::table('invoiceno')->first('purchase_no');
+        $purchaseNo = DB::table('invoiceno')->lockForUpdate()->first('purchase_no');
         $purchaseNumber = 'PUR' . str_pad($purchaseNo->purchase_no, 6, '0', STR_PAD_LEFT);
         DB::table('invoiceno')->update(['purchase_no' => $purchaseNo->purchase_no + 1]);
 
@@ -416,20 +418,21 @@ public function store(Request $request)
         DB::beginTransaction();
         try {
             // get voucher_no
-            $crVoucher = DB::table('invoiceno')->first('cr_voucher_no');
+            $crVoucher = DB::table('invoiceno')->lockForUpdate()->first('cr_voucher_no');
             $getCrVoucherNo = $crVoucher->cr_voucher_no;
             $crVoucherNo = '01PV' . str_pad($getCrVoucherNo, 6, '0', STR_PAD_LEFT);
             DB::table('invoiceno')->update([
                 'cr_voucher_no' => $getCrVoucherNo + 1,
             ]);
 
-            // $purchaseNo = DB::table('invoiceno')->first('purchase_no');
+            // $purchaseNo = DB::table('invoiceno')->lockForUpdate()->first('purchase_no');
             // $getPurchaseNo = $purchaseNo->purchase_no;
             // $purchaseNumber = 'PUR' . str_pad($getPurchaseNo, 6, '0', STR_PAD_LEFT);
             // DB::table('invoiceno')->update([
             //     'purchase_no' => $getPurchaseNo + 1,
             // ]);
 
+            $purchaseProductData = [];
             foreach ($request->get('table_product_id') as $key => $productId) {
                 $stockIn = new Stock();
                 $stockQuantity = $request->input('table_product_quantity')[$key];
@@ -443,6 +446,22 @@ public function store(Request $request)
                 $productName = $product ? $product->product_name : 'Unknown Product';
 
                 if ($stockReturnQuantity > 0) {
+                    // the batch bought on this invoice that still has enough stock
+                    $source = Stock::where('invoice_no', $invoiceNo)->where('product_id', $productId)->lockForUpdate()->get()
+                        ->first(function ($r) use ($productId, $purchaseNumber, $stockReturnQuantity) {
+                            $same = fn () => Stock::where('product_id', $productId)->where('warehouse_id', $r->warehouse_id)
+                                ->where('batch_no', $r->batch_no)->where('expiry_date', $r->expiry_date);
+                            $onHand = $same()->sum('stock_in_quantity') - $same()->sum('stock_out_quantity');
+                            $returned = $same()->where('invoice_no', $purchaseNumber)->sum('stock_out_quantity');
+                            return min($onHand, $r->stock_in_quantity - $returned) >= $stockReturnQuantity;
+                        });
+                    if (!$source) {
+                        throw \Illuminate\Validation\ValidationException::withMessages(['error' => "Not enough stock to return: {$productName}"]);
+                    }
+                    $stockIn->batch_no = $source->batch_no;
+                    $stockIn->expiry_date = $source->expiry_date;
+                    $stockIn->warehouse_id = $source->warehouse_id;
+                    $stockIn->purchase_price = $source->purchase_price;
                     $stockIn->invoice_no = $purchaseNumber;
                     $stockIn->stock_type = 'Out';
                     $stockIn->stock_date = $purchaseDate;
@@ -500,6 +519,9 @@ public function store(Request $request)
             ]);
 
             DB::commit();
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            DB::rollback();
+            throw $e;
         } catch (\Exception $e) {
             DB::rollback();
             return back()->withErrors(['error' => 'Ops ! Could Not add purchase history. DB transaction lost']);
