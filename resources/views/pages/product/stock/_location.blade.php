@@ -7,13 +7,22 @@
             if (id in cache) return done(cache[id]);
             $.get(url, {id: id}).done(function (r) { cache[id] = r.location || 'Not set'; done(cache[id]); });
         }
-        $('#changeProduct').on('change', function () {
-            var id = this.value;
+        // Pages with a #shelf_display field show the location there; others use the banner.
+        var wanted = null;
+        function show(id) {
+            var box = $('#shelf_display');
+            wanted = id ? String(id) : null;
+            box.val('');
             $('#loc_info').addClass('d-none');
-            if (id) withLocation(id, function (loc) {
-                if ($('#changeProduct').val() === id) $('#loc_info').removeClass('d-none').text('Rack / Shelf: ' + loc);
+            if (!wanted) return;
+            withLocation(wanted, function (loc) {
+                if (wanted !== String(id)) return;
+                if (box.length) box.val(loc);
+                else $('#loc_info').removeClass('d-none').text('Rack / Shelf: ' + loc);
             });
-        });
+        }
+        $('#changeProduct').on('change', function () { show(this.value); });
+        $(document).on('show-location', function (e, id) { show(id); });
         function labelRows() {
             $('#product_add input[name="table_product_id[]"]').each(function () {
                 var cell = $(this).closest('td'), id = this.value;

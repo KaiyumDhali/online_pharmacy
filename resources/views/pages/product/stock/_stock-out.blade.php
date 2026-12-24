@@ -93,9 +93,10 @@
                                     </div>
 
                                     <div class="form-group col-md-4">
-                                        <label>{{ __('Shelf') }}</label>
+                                        <label>{{ __('Rack / Shelf') }}</label>
+<input type="text" class="form-control form-control-sm form-control-solid" id="shelf_display" readonly>
                                         <input type="text" class="form-control form-control-sm form-control-solid"
-                                            id="warehouse_name" name="warehouse_name" value="">
+                                            id="warehouse_name" name="warehouse_name" value="" style="display:none">
                                         <input type="hidden" id="warehouse_id" name="warehouse_id" value="">
                                     </div>
                                 </div>
@@ -769,6 +770,7 @@ function fetchProductDetails(productID) {
 
                 if (Number(product.is_prescription_required) || Number(product.is_controlled_drug)) { $('#rx_card').removeClass('d-none'); }
                     $('#product_id_2').val(product.id);
+                    $(document).trigger('show-location', product.id);
                 $('#product_name').val(product.product_name);
                 $('#product_code').val(product.product_code);
                 $('#sales_unit').val(product.unit?.unit_name || '');
