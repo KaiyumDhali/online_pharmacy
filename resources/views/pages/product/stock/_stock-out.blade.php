@@ -413,25 +413,25 @@
                             <!--end: Card Body-->
                         </div>
                         <div class="card card-bordered mb-5 d-none" id="rx_card">
-                            <div class="card-header min-h-40px"><h6 class="card-title text-danger">Prescription details (required for Rx / controlled drugs)</h6></div>
+                            <div class="card-header min-h-40px px-4"><h6 class="card-title text-danger fs-6 m-0">Prescription details (Rx / controlled)</h6></div>
                             <div class="card-body py-3">
-                                <div class="row g-3">
-                                    <div class="col-md-3"><label class="form-label">Prescription photo</label><input type="file" name="rx_image" accept="image/*" class="form-control form-control-sm"></div>
-                                    <div class="col-md-3"><label class="form-label">Patient name *</label>
+                                <div class="row g-3 align-items-end">
+                                    <div class="col-12"><label class="form-label">Prescription photo</label><input type="file" name="rx_image" accept="image/*" class="form-control form-control-sm"></div>
+                                    <div class="col-12"><label class="form-label">Patient name *</label>
                                         <input type="text" class="form-control form-control-sm" name="rx_patient_name" value="{{ old('rx_patient_name') }}"></div>
-                                    <div class="col-md-1"><label class="form-label">Age</label>
+                                    <div class="col-6"><label class="form-label">Age</label>
                                         <input type="text" class="form-control form-control-sm" name="rx_patient_age" value="{{ old('rx_patient_age') }}"></div>
-                                    <div class="col-md-2"><label class="form-label">Patient phone</label>
+                                    <div class="col-6"><label class="form-label">Patient phone</label>
                                         <input type="text" class="form-control form-control-sm" name="rx_patient_phone" value="{{ old('rx_patient_phone') }}"></div>
-                                    <div class="col-md-3"><label class="form-label">Doctor name *</label>
+                                    <div class="col-12"><label class="form-label">Doctor name *</label>
                                         <input type="text" class="form-control form-control-sm" name="rx_doctor_name" value="{{ old('rx_doctor_name') }}"></div>
-                                    <div class="col-md-3"><label class="form-label">Doctor reg. no (controlled drugs)</label>
+                                    <div class="col-6"><label class="form-label">Doctor reg. no (controlled drugs)</label>
                                         <input type="text" class="form-control form-control-sm" name="rx_doctor_reg_no" value="{{ old('rx_doctor_reg_no') }}"></div>
-                                    <div class="col-md-3"><label class="form-label">Prescription no</label>
+                                    <div class="col-6"><label class="form-label">Prescription no</label>
                                         <input type="text" class="form-control form-control-sm" name="rx_prescription_no" value="{{ old('rx_prescription_no') }}"></div>
-                                    <div class="col-md-3"><label class="form-label">Prescription date</label>
+                                    <div class="col-6"><label class="form-label">Prescription date</label>
                                         <input type="date" class="form-control form-control-sm" name="rx_prescription_date" value="{{ old('rx_prescription_date') }}"></div>
-                                    <div class="col-md-6"><label class="form-label">Notes</label>
+                                    <div class="col-12"><label class="form-label">Notes</label>
                                         <input type="text" class="form-control form-control-sm" name="rx_notes" value="{{ old('rx_notes') }}"></div>
                                 </div>
                             </div>
