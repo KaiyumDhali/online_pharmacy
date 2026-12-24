@@ -101,6 +101,38 @@ class PharmacyController extends Controller
             ->toJson();
     }
 
+    // GET lists shelves for a product; POST assigns one (optionally creating rack + shelf first).
+    public function rackShelf(Request $request)
+    {
+        $data = $request->validate([
+            'product_id' => 'required|integer|exists:products,id',
+            'shelf_id' => 'nullable|integer|exists:shelfs,id',
+            'rack_name' => 'nullable|required_with:shelf_name|string|max:100',
+            'shelf_name' => 'nullable|required_with:rack_name|string|max:100',
+        ]);
+        $product = \App\Models\Product::findOrFail($data['product_id']);
+
+        if ($request->isMethod('post')) {
+            $shelfId = $data['shelf_id'] ?? null;
+            if (!empty($data['rack_name'])) {
+                $rack = \App\Models\Rack::firstOrCreate(['name' => trim($data['rack_name'])], ['status' => 1]);
+                $shelfId = \App\Models\Shelf::firstOrCreate(['rack_id' => $rack->id, 'name' => trim($data['shelf_name'])], ['status' => 1])->id;
+            }
+            $product->shelf_id = $shelfId;
+            if (!$shelfId) {
+                $product->rack_id = null;
+                $product->rack_location = null;
+            }
+            $product->save();
+        }
+
+        return response()->json([
+            'selected' => $product->shelf_id,
+            'shelves' => \App\Models\Shelf::with('rack')->where('status', 1)->get()
+                ->map(fn ($s) => ['id' => $s->id, 'label' => $s->rack?->name . ' / ' . $s->name]),
+        ]);
+    }
+
     public function expiredOut(Request $request)
     {
         return $this->removeBatch($request, false);

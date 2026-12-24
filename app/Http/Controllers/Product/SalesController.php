@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Product;
 
 use App\Http\Controllers\Controller;
+use App\Services\InvoiceTotals;
 use App\Models\CustomerType;
 use App\Models\CompanySetting;
 use App\Models\Customer;
@@ -391,7 +392,8 @@ class SalesController extends Controller
         }
 
         $salesDate = $request->input('voucher_date');
-        $netTotalAmount = $request->input('netTotalAmount');
+        $totals = InvoiceTotals::from($request);
+        $netTotalAmount = $totals['net'];
         $givenAmount = $request->input('givenAmount');
         $remarks = $request->input('remarks');
         $done_by = Auth::user()->name;
@@ -484,6 +486,9 @@ class SalesController extends Controller
                     $stockOut->stock_out_total_amount = $rowTotal;
                     $stockOut->batch_no = $alloc['batch_no'];
                     $stockOut->expiry_date = $alloc['expiry_date'];
+                    $stockOut->inv_discount = $totals['inv_discount'];
+                    $stockOut->vat_rate = $totals['vat_rate'];
+                    $stockOut->vat_amount = $totals['vat_amount'];
                     $stockOut->status = 1;
                     $stockOut->remarks = $remarks;
                     $stockOut->done_by = $done_by;
@@ -785,7 +790,8 @@ class SalesController extends Controller
         $deliveryChallanNumber = $request->input('delivery_challan_no');
 
         $salesDate = $request->input('voucher_date');
-        $netTotalAmount = $request->input('netTotalAmount');
+        $totals = InvoiceTotals::from($request);
+        $netTotalAmount = $totals['net'];
         $givenAmount = $request->input('givenAmount');
         $remarks = $request->input('remarks');
         $done_by = Auth::user()->name;
@@ -864,6 +870,9 @@ class SalesController extends Controller
                     $stockOut->stock_out_total_amount = $rowTotal;
                     $stockOut->batch_no = $alloc['batch_no'];
                     $stockOut->expiry_date = $alloc['expiry_date'];
+                    $stockOut->inv_discount = $totals['inv_discount'];
+                    $stockOut->vat_rate = $totals['vat_rate'];
+                    $stockOut->vat_amount = $totals['vat_amount'];
                     $stockOut->status = 1;
                     $stockOut->remarks = $remarks;
                     $stockOut->done_by = $done_by;

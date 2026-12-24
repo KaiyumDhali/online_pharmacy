@@ -1,6 +1,6 @@
 @php
     $imagePath = public_path(Storage::url($data['company_logo_one']));
-    $imageDataUri = 'data:' . mime_content_type($imagePath) . ';base64,' . base64_encode(file_get_contents($imagePath));
+    $imageDataUri = is_file($imagePath) ? 'data:' . mime_content_type($imagePath) . ';base64,' . base64_encode(file_get_contents($imagePath)) : '';
 @endphp
 
 <!DOCTYPE html>
@@ -180,15 +180,21 @@
 
             <tr>
                 <td>Invoice Discount</td>
-                <td class="right">0.00</td>
+                <td class="right">{{ formatCurrency($stocks[0]->inv_discount) }}</td>
+            </tr>
+
+            <tr>
+                <td>VAT ({{ (float) $stocks[0]->vat_rate }}%)</td>
+                <td class="right">{{ formatCurrency($stocks[0]->vat_amount) }}</td>
             </tr>
 
             <tr>
                 <td><b>Net Total</b></td>
-                <td class="right"><b>{{ formatCurrency($subTotal) }}</b></td>
+                <td class="right"><b>{{ formatCurrency($subTotal - $stocks[0]->inv_discount + $stocks[0]->vat_amount) }}</b></td>
             </tr>
 
             @php
+                $subTotal = $subTotal - $stocks[0]->inv_discount + $stocks[0]->vat_amount;
                 $available = $ledger_with_balance[0]->running_balance ?? 0;
                 $paid = $subTotal;
                 $due = 0;

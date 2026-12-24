@@ -167,6 +167,7 @@
                             id="delivery_challan_no" name="delivery_challan_no"
                             value="{{ $customerFinance->delivery_challan_no }}" />
                     </div>
+@include('pages.product.stock._invoice-totals', ['row' => $stocks->first()])
                     <div class="form-group">
                         <label for="order">{{ __('Sales Date') }}</label>
                         <input type="date" class="form-control form-control-sm form-control-solid"
@@ -830,7 +831,7 @@
     });
     $('#givenAmount').on('keyup', function() {
         var quantity = $('#givenAmount').val();
-        var netTotalAmount = $('#netTotalAmount').val();
+        var netTotalAmount = $('#netPayable').val();
         var givenAmount = $('#givenAmount').val();
         let returnAmount = (netTotalAmount - givenAmount).toFixed(2);
         if (returnAmount >= 0) {

@@ -1,6 +1,6 @@
 @php
     $imagePath = public_path(Storage::url($data['company_logo_one']));
-    $imageDataUri = 'data:' . mime_content_type($imagePath) . ';base64,' . base64_encode(file_get_contents($imagePath));
+    $imageDataUri = is_file($imagePath) ? 'data:' . mime_content_type($imagePath) . ';base64,' . base64_encode(file_get_contents($imagePath)) : '';
 @endphp
 
 
@@ -187,14 +187,18 @@
 
             <tr style="font-size:10px">
                 <td colspan="7" class="" style="text-align: right; font-weight: bold;">INV Discount</td>
-                <td colspan="7" class="text-right" style="font-weight: bold;">0.00</td>
+                <td colspan="7" class="text-right" style="font-weight: bold;">{{ formatCurrency($stocks[0]->inv_discount) }}</td>
+            </tr>
+            <tr style="font-size:10px">
+                <td colspan="7" style="text-align: right; font-weight: bold;">VAT ({{ (float) $stocks[0]->vat_rate }}%)</td>
+                <td colspan="7" class="text-right" style="font-weight: bold;">{{ formatCurrency($stocks[0]->vat_amount) }}</td>
             </tr>
             <!--end::VAT-->
             <!--begin::Grand total-->
             <tr style="font-size:10px">
                 <td colspan="7" class="" style="text-align: right; font-weight: bold;">Net Amount (Taka)</td>
                 <td colspan="7" class="text-right" style="font-weight: bold;">
-                    {{ formatCurrency($initialTotal) }}</td>
+                    {{ formatCurrency($initialTotal - $stocks[0]->inv_discount + $stocks[0]->vat_amount) }}</td>
             </tr>
             @php
                 $available = $ledger_with_balance[0]->running_balance ?? 0;

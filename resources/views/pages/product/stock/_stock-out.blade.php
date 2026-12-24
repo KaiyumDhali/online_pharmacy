@@ -207,6 +207,7 @@
                             <input type="number" class="form-control form-control-sm form-control-solid"
                                 id="netTotalAmount" name="netTotalAmount" value=0 readonly />
                         </div>
+@include('pages.product.stock._invoice-totals', ['row' => null])
 
                         <div class="card card-flush h-xl-100 my-3">
                             <!--begin::Header-->
@@ -1304,7 +1305,7 @@ function fetchProductDetails(productID) {
 
     // Event handler for updating the return amount based on the given amount
     $('#givenAmount').on('keyup', function() {
-        let totalAmount = parseFloat($('#netTotalAmount').val()) || 0;
+        let totalAmount = parseFloat($('#netPayable').val()) || 0;
         let givenAmount = parseFloat($(this).val()) || 0;
         let returnAmount = givenAmount - totalAmount;
         $('#returnAmount').val(returnAmount.toFixed(2));

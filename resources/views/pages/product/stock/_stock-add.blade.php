@@ -77,7 +77,8 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="row">
+                                    @include('pages.product.stock._rack-shelf')
+<div class="row">
                                     
 
                                         <div class="form-group col-md-6 my-3">

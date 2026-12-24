@@ -442,6 +442,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('product/shelf', \App\Http\Controllers\ShelfController::class)->except(['show']);
     });
     Route::middleware('permission:write product')->group(function () {
+        Route::match(['get', 'post'], 'pharmacy/rack_shelf', [PharmacyController::class, 'rackShelf'])->name('pharmacy.rack_shelf');
         Route::post('pharmacy/expired_out', [PharmacyController::class, 'expiredOut'])->name('pharmacy.expired_out');
         Route::post('pharmacy/expiry_replace', [PharmacyController::class, 'expiryReplace'])->name('pharmacy.expiry_replace');
     });

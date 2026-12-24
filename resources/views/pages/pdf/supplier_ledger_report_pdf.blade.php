@@ -32,7 +32,7 @@
                 <td>
                     @php
                         $imagePath = public_path(Storage::url($data['company_logo_one']));
-                        $imageDataUri = 'data:' . mime_content_type($imagePath) . ';base64,' . base64_encode(file_get_contents($imagePath));
+                        $imageDataUri = (is_file($imagePath) ? 'data:' . mime_content_type($imagePath) . ';base64,' . base64_encode(file_get_contents($imagePath)) : '');
                     @endphp
                     <img src="{{ $imageDataUri }}" alt="{{ $data['company_name'] }}" height="60" />
                     {{-- <h4>{{ $data['company_name'] }}</h4> --}}

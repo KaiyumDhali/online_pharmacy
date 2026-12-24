@@ -1,6 +1,6 @@
 @php
     $imagePath = public_path(Storage::url($data['company_logo_one']));
-    $imageDataUri = 'data:' . mime_content_type($imagePath) . ';base64,' . base64_encode(file_get_contents($imagePath));
+    $imageDataUri = (is_file($imagePath) ? 'data:' . mime_content_type($imagePath) . ';base64,' . base64_encode(file_get_contents($imagePath)) : '');
     $runningDrBalance = 0;
     $runningCrBalance = 0;
     $rowsPerPage = 12;
