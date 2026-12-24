@@ -553,22 +553,15 @@
                         $('#quantityAmount').val('');
                         $('#productQuantity').val('');
                         $('#discount').val('');
-                        $.each(data, function(key, value) {
-                            var product_name = value.product_name;
-                            var product_code = value.product_code;
-                            var unit = value.unit?.unit_name || '';
-                            var price = value.sales_price;
-                            var sum_stock_out = value.product_stock_sum_stock_out_quantity;
-                            var sum_stock_out = value.product_stock_sum_stock_out_quantity;
-                            var present_stock = (sum_stock_out - sum_stock_out).toFixed(2);
-                            $('#product_name').val(product_name);
-                            $('#product_code').val(product_code);
-                            $('#sales_unit').val(unit);
-                            $('#sales_price').val(price);
-                            $('#present_stock').val(present_stock);
-                            // set foucus
-                            $('#productQuantity').focus();
-                        });
+                        var value = data.product || {};
+                        var present_stock = ((value.product_stock_sum_stock_in_quantity || 0)
+                            - (value.product_stock_sum_stock_out_quantity || 0)).toFixed(2);
+                        $('#product_name').val(value.product_name);
+                        $('#product_code').val(value.product_code);
+                        $('#sales_unit').val(value.unit?.unit_name || '');
+                        $('#sales_price').val(value.sales_price);
+                        $('#present_stock').val(present_stock);
+                        $('#productQuantity').focus();
                     } else {}
                 }
             });
@@ -625,14 +618,11 @@
             `<tr class="each_row" data-id="${id}">
                 <td class="text-center">` + id + `</td>
                 <td class="text-center">`+ product.warehouse_id +`
-                    <input type="hidden" name="table_warehouse_id[]" value=` + product.warehouse_id + ` ></td>
+                    <input type="hidden" name="table_warehouse_id[]" value="` + (product.warehouse_id || '') + `" ></td>
                 <td class="text-center">` + product.product_id + `</td>
                 <td>` + product.product_name + `<input type="hidden" name="table_product_id[]" value=` + product.product_id + ` ></td>
                 <td class="text-center">` + product.sales_unit + `</td>
-                <td>` + product.quantity + `
-                    <input type="hidden" class="form-control table_quantity py-0 my-0 text-end" name="table_product_quantity[]" 
-                    step="1" min="0" oninput="this.value = this.value.replace(/\D/g, '');" 
-                    value="` + product.quantity + `">
+                <td><input type="number" class="form-control form-control-sm table_quantity text-end" name="table_product_quantity[]" step="any" min="0.01" value="` + Number(product.quantity) + `">
                 </td>
                 <td class="text-end">` + product.sales_price +
             `<input type="hidden" name="table_product_price[]" value=` + product.sales_price + ` ></td>
@@ -646,6 +636,21 @@
         $('#product_add').append(row);
         ++id;
     }
+    // Quantity changed in the cart: recalculate that line and the total.
+    $('#product_add').on('input', '.table_quantity', function() {
+        let row = $(this).closest('tr');
+        let qty = parseFloat(this.value) || 0;
+        let price = parseFloat(row.find('input[name="table_product_price[]"]').val()) || 0;
+        let discount = parseFloat(row.find('input[name="table_product_discount[]"]').val()) || 0;
+        let amount = Math.round(Math.max(qty * price - discount, 0));
+        row.find('.cart_amount').text(amount);
+        row.find('.table_cart_amount').val(amount);
+        let total = 0;
+        $('#product_add .table_cart_amount').each(function() { total += parseFloat(this.value) || 0; });
+        $('#netTotalAmount').val(total.toFixed(2));
+        $('#givenAmount').trigger('keyup');
+    });
+
     $('#addProduct').on('click', function() {
         let product_name = $('#changeProduct option:selected').text();
         let product_id = $('#changeProduct option:selected').val();
