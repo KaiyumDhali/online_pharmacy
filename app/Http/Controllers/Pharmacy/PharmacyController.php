@@ -18,7 +18,7 @@ class PharmacyController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:read stock report')->except('productBatches');
+        $this->middleware('permission:read stock report')->except(['productBatches', 'pack']);
     }
 
     /** Batch-wise remaining stock (only batches that still have quantity and an expiry date). */
@@ -225,6 +225,26 @@ class PharmacyController extends Controller
                 }
             }
 
+            // accounts entry: Dr Expired Stock Loss, Cr Purchase (a supplier replacement is not a loss)
+            $loss = DB::table('finance_accounts')->where('account_name', 'Expired Stock Loss')->first();
+            $amount = round(((float) $data['qty'] - $left) * $price, 2);
+            if (!$replace && $loss && $amount > 0) {
+                $no = DB::table('invoiceno')->lockForUpdate()->first()->voucher_no;
+                DB::table('invoiceno')->update(['voucher_no' => $no + 1]);
+                $purchaseId = $GLOBALS['PurchaseAccountID'];
+                $purchaseName = DB::table('finance_accounts')->where('id', $purchaseId)->value('account_name');
+                foreach ([[$loss->id, $purchaseName, 'Dr'], [$purchaseId, $loss->account_name, 'Cr']] as [$acid, $to, $side]) {
+                    DB::table('finance_transactions')->insert([
+                        'company_code' => '01', 'voucher_no' => '01JV' . str_pad($no, 6, '0', STR_PAD_LEFT),
+                        'voucher_date' => date('Y-m-d'), 'transaction_date' => date('Y-m-d'), 'type' => 'JV',
+                        'acid' => $acid, 'to_acc_name' => $to, 'balance_type' => $side, 'amount' => $amount,
+                        'narration' => 'Expired stock, product ID ' . $data['product_id'],
+                        'done_by' => auth()->user()->name, 'transaction_by' => auth()->user()->name,
+                        'created_at' => now(), 'updated_at' => now(),
+                    ]);
+                }
+            }
+
             if ($left > 0.0001) {
                 throw \Illuminate\Validation\ValidationException::withMessages(['qty' => 'Quantity is more than the stock of this batch.']);
             }
@@ -342,6 +362,44 @@ class PharmacyController extends Controller
             }
             fclose($out);
         }, 'purchase-order-' . date('Y-m-d') . '.csv');
+    }
+
+    // ------------------------------------------------------------------ pack sizes (stock is kept in pieces)
+    public function packs()
+    {
+        $rows = DB::table('product_packs as k')->join('products as p', 'p.id', '=', 'k.product_id')
+            ->select('k.*', 'p.product_name')->orderBy('p.product_name')->paginate(50);
+
+        return view('pages.pharmacy.packs', compact('rows'));
+    }
+
+    public function savePack(Request $request)
+    {
+        $data = $request->validate([
+            'product_id' => 'required|integer|exists:products,id',
+            'mrp' => 'nullable|numeric|min:0',
+            'pieces_per_strip' => 'required|integer|min:1',
+            'strips_per_box' => 'required|integer|min:1',
+        ]);
+        DB::table('product_packs')->updateOrInsert(['product_id' => $data['product_id']], $data);
+
+        return back()->with('success', 'Pack size saved.');
+    }
+
+    public function pack($id)
+    {
+        $pack = \Illuminate\Support\Facades\Schema::hasTable('product_packs')
+            ? DB::table('product_packs')->where('product_id', (int) $id)->first() : null;
+
+        return response()->json($pack);
+    }
+
+    // ------------------------------------------------------------------ invoice edit history
+    public function invoiceHistory()
+    {
+        $rows = DB::table('invoice_histories')->orderByDesc('id')->paginate(30);
+
+        return view('pages.pharmacy.invoice_history', compact('rows'));
     }
 
     // ------------------------------------------------------------------ POS helper

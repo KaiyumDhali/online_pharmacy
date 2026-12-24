@@ -90,6 +90,7 @@
                                             <option value="">Select Product</option>
                                         </select>
                                         <div id="batch_info" class="text-muted fs-8 mt-1"></div>
+<div id="pack_info" class="mt-1"></div>
                                     </div>
 
                                     <div class="form-group col-md-4">
@@ -673,6 +674,31 @@
     </div>
     <!--end::Unit Modal - Create App-->
 
+<script>
+    // Strip / box buttons: add that many pieces to Qty.
+    document.addEventListener('DOMContentLoaded', function () {
+        var current = null;
+        function showPack(id) {
+            current = String(id || '');
+            $('#pack_info').empty();
+            if (!current) { return; }
+            $.getJSON("{{ url('pharmacy/pack') }}/" + current, function (k) {
+                if (!k || !k.product_id || String(k.product_id) !== current) { return; }
+                [['Strip', +k.pieces_per_strip], ['Box', k.pieces_per_strip * k.strips_per_box]].forEach(function (u) {
+                    $('<button type="button" class="btn btn-sm btn-light-primary py-1 me-2">')
+                        .text('+1 ' + u[0] + ' (' + u[1] + ' pcs)')
+                        .on('click', function () {
+                            var q = $('#productQuantity1');
+                            q.val((parseFloat(q.val()) || 0) + u[1]).trigger('keyup');
+                        }).appendTo('#pack_info');
+                });
+                if (k.mrp) { $('#pack_info').append($('<span class="fs-8">').text('MRP ' + k.mrp)); }
+            });
+        }
+        $('#changeProduct').on('change', function () { showPack(this.value); });
+        $(document).on('show-location', function (e, id) { showPack(id); });
+    });
+</script>
 </x-default-layout>
 
 <script type="text/javascript">

@@ -560,6 +560,12 @@
                 </a>
             </div>
             @endcan
+            @can('write product')
+            <div class="menu-item"><a class="menu-link {{ request()->routeIs('pharmacy.packs') ? 'active' : '' }}" href="{{ route('pharmacy.packs') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Pack Size &amp; MRP</span></a></div>
+            @endcan
+            @can('read stock report')
+            <div class="menu-item"><a class="menu-link {{ request()->routeIs('pharmacy.invoice_history') ? 'active' : '' }}" href="{{ route('pharmacy.invoice_history') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Invoice History</span></a></div>
+            @endcan
             @can('read stock report')
             <div class="menu-item"><a class="menu-link {{ request()->routeIs('pharmacy.day_closing') ? 'active' : '' }}" href="{{ route('pharmacy.day_closing') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Day Closing</span></a></div>
             @endcan

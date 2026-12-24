@@ -454,6 +454,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('expiry_history', [PharmacyController::class, 'expiryHistory'])->name('pharmacy.expiry_history')->middleware('permission:read stock report');
         Route::get('low_stock_export', [PharmacyController::class, 'lowStockExport'])->name('pharmacy.low_stock_export');
         Route::get('prescription_image/{id}', [PharmacyController::class, 'prescriptionImage'])->name('pharmacy.prescription_image');
+        Route::get('packs', [PharmacyController::class, 'packs'])->name('pharmacy.packs')->middleware('permission:write product');
+        Route::post('packs', [PharmacyController::class, 'savePack'])->name('pharmacy.packs.save')->middleware('permission:write product');
+        Route::get('pack/{id}', [PharmacyController::class, 'pack']);
+        Route::get('invoice_history', [PharmacyController::class, 'invoiceHistory'])->name('pharmacy.invoice_history');
         Route::get('day_closing', [PharmacyController::class, 'dayClosing'])->name('pharmacy.day_closing');
         Route::get('dashboard', [PharmacyController::class, 'dashboard'])->name('pharmacy.dashboard');
         Route::get('expiry', [PharmacyController::class, 'expiry'])->name('pharmacy.expiry');
