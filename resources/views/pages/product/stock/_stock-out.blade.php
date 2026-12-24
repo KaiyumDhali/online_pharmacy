@@ -768,7 +768,7 @@ function fetchProductDetails(productID) {
                 $('#product_id_2').val(product.id);
                 $('#product_name').val(product.product_name);
                 $('#product_code').val(product.product_code);
-                $('#sales_unit').val(product.unit.unit_name);
+                $('#sales_unit').val(product.unit?.unit_name || '');
                 $('#sales_price').val(product.sales_price);
                 $('#purchase_price').val(product.purchase_price);
                 $('#present_stock').val(present_stock);
@@ -1065,7 +1065,7 @@ function fetchProductDetails(productID) {
                     $('#product_id_2').val(product.id);
                     $('#product_name').val(product.product_name);
                     $('#product_code').val(product.product_code);
-                    $('#sales_unit').val(product.unit.unit_name);
+                    $('#sales_unit').val(product.unit?.unit_name || '');
                     $('#sales_price').val(product.sales_price);
                     $('#purchase_price').val(product.purchase_price);
                     $('#present_stock').val(present_stock);
@@ -1179,8 +1179,7 @@ function fetchProductDetails(productID) {
                 $('#product_add').append(`
                 <tr class="each_row" data-id="${id}">
                     <td class="text-center">${id} <input type="hidden" name="table_purchase_price[]" value="${purchase_price}"></td>
-                    <td class="text-center">${warehouseId}<input type="hidden" name="table_warehouse_id[]" value="${warehouseId}"></td>
-                    <td class="text-center">${product_id_2}</td>
+                    <td class="text-center">${product_id_2}<input type="hidden" name="table_warehouse_id[]" value="${warehouseId}"></td>
                     <td>${product_name}<input type="hidden" name="table_product_id[]" value="${product_id_2}"></td>
                     <td class="text-center">${sales_unit}</td>
                     <td class="text-end">

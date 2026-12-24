@@ -556,7 +556,7 @@
                         $.each(data, function(key, value) {
                             var product_name = value.product_name;
                             var product_code = value.product_code;
-                            var unit = value.unit.unit_name;
+                            var unit = value.unit?.unit_name || '';
                             var price = value.sales_price;
                             var sum_stock_out = value.product_stock_sum_stock_out_quantity;
                             var sum_stock_out = value.product_stock_sum_stock_out_quantity;

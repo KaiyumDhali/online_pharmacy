@@ -732,7 +732,7 @@
                 $('#product_id_2').val(product.id);
                 $('#product_name').val(product.product_name);
                 $('#product_code').val(product.product_code);
-                $('#sales_unit').val(product.unit.unit_name);
+                $('#purchase_unit').val(product.unit?.unit_name || '');
                 $('#sales_price').val(product.sales_price);
                 $('#purchase_price').val(product.purchase_price);
                 $('#present_stock').val(present_stock);
@@ -839,7 +839,7 @@ $('#addProduct').on('click', function () {
     const comboKey = `${product_id}_${warehouseId}_${batch_no}_${expiry_date}`;
 
     // ✅ UI-level key (merge display if same product & warehouse)
-    const uiKey = `${product_id}_${warehouseId}`;
+    const uiKey = comboKey; // one visible line per product + warehouse + batch + expiry
 
     // --- 1️⃣ Add to hidden rows for DB ---
     let existsHidden = false;
@@ -892,6 +892,9 @@ $('#addProduct').on('click', function () {
             <tr class="visible_row" data-ui="${uiKey}">
                 <td class="text-center">${id}</td>
                 <td class="text-center">${warehouseId}</td>
+                <td class="text-center">${product_id}</td>
+                <td class="text-center">${batch_no}</td>
+                <td class="text-center">${expiry_date}</td>
                 <td>${product_name}</td>
                 <td class="text-center">${purchase_unit}</td>
                 <td class="text-end col-qty">${quantity}</td>
@@ -909,14 +912,15 @@ $('#addProduct').on('click', function () {
     // --- 3️⃣ Update totals ---
     const finalAmount = totalAmount + cartAmount;
     $('#netTotalAmount').val(finalAmount.toFixed(2));
-    $('#netPayable').val(finalAmount.toFixed(2));
+    calculateVAT(); // keep VAT and invoice discount in net payable
 
     resetFields();
 });
 
 // ✅ Reset input fields
 function resetFields() {
-    $('#changeProduct').val('').select2('open');
+    $('#changeProduct').val(null).trigger('change').select2('open');
+    $('#product_code').val('');
     $('#product_name').val('');
     $('#purchase_unit').val('');
     $('#purchase_price').val('');
@@ -940,10 +944,18 @@ $(document).on('click', '.removeRow', function () {
     // Remove all hidden rows for that product + warehouse
     $('#hidden_rows tr').each(function () {
         const combo = $(this).data('combo');
-        if (combo.startsWith(uiKey + '_')) {
+        if (combo === uiKey) {
             $(this).remove();
         }
     });
+
+    // recalculate totals from the lines that are left
+    let total = 0;
+    $('#hidden_rows input[name="table_product_cart_amount[]"]').each(function () {
+        total += parseFloat($(this).val()) || 0;
+    });
+    $('#netTotalAmount').val(total.toFixed(2));
+    calculateVAT();
 });
 // -------------------------------- add to cart end ---------------------------------------------------------
 
