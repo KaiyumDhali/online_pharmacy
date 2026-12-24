@@ -452,6 +452,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // pharmacy pages (expiry, low stock, prescriptions)
     Route::prefix('pharmacy')->group(function () {
         Route::get('expiry_history', [PharmacyController::class, 'expiryHistory'])->name('pharmacy.expiry_history')->middleware('permission:read stock report');
+        Route::get('day_closing', [PharmacyController::class, 'dayClosing'])->name('pharmacy.day_closing');
         Route::get('dashboard', [PharmacyController::class, 'dashboard'])->name('pharmacy.dashboard');
         Route::get('expiry', [PharmacyController::class, 'expiry'])->name('pharmacy.expiry');
         Route::get('expiry_data', [PharmacyController::class, 'expiryData'])->name('pharmacy.expiry_data');

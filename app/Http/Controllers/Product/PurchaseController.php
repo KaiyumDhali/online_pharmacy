@@ -679,6 +679,7 @@ public function store(Request $request)
         $transaction_id = $request->input('transaction_id');
 
         DB::beginTransaction();
+        \App\Services\InvoiceHistory::snapshot($invoiceNo);
         try {
             // Delete multiple rows from the stocks table where invoice_no matches
             // keep batch / expiry of the rows being replaced (the edit form has no batch inputs)

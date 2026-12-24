@@ -561,6 +561,9 @@
             </div>
             @endcan
             @can('read stock report')
+            <div class="menu-item"><a class="menu-link {{ request()->routeIs('pharmacy.day_closing') ? 'active' : '' }}" href="{{ route('pharmacy.day_closing') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Day Closing</span></a></div>
+            @endcan
+            @can('read stock report')
             <div class="menu-item">
                 <a class="menu-link {{ request()->routeIs('pharmacy.low_stock') ? 'active' : '' }}" href="{{ route('pharmacy.low_stock') }}">
                     <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>

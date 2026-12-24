@@ -22,7 +22,7 @@ class PharmacyStats
                 $batches = fn () => DB::table('stocks')
                     ->selectRaw('product_id, batch_no, expiry_date, SUM(stock_in_quantity) - SUM(stock_out_quantity) AS remaining')
                     ->whereNotNull('expiry_date')
-                    ->where('expiry_date', '<>', '')
+                    ->whereRaw("CAST(expiry_date AS CHAR) <> ''")
                     ->groupBy('product_id', 'batch_no', 'expiry_date')
                     ->havingRaw('remaining > 0');
 

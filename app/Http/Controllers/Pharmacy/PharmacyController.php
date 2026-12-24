@@ -27,7 +27,7 @@ class PharmacyController extends Controller
         return DB::table('stocks')
             ->selectRaw('product_id, batch_no, expiry_date, SUM(stock_in_quantity) - SUM(stock_out_quantity) AS remaining')
             ->whereNotNull('expiry_date')
-            ->where('expiry_date', '<>', '')
+            ->whereRaw("CAST(expiry_date AS CHAR) <> ''")
             ->groupBy('product_id', 'batch_no', 'expiry_date')
             ->havingRaw('remaining > 0');
     }
@@ -46,6 +46,29 @@ class PharmacyController extends Controller
         $counts = \App\Services\PharmacyStats::counts();
 
         return view('pages.pharmacy.dashboard', compact('counts'));
+    }
+
+    // ------------------------------------------------------------------ day closing
+    public function dayClosing(Request $request)
+    {
+        $date = $request->input('date', date('Y-m-d'));
+
+        $accounts = DB::table('finance_transactions as t')
+            ->join('finance_accounts as a', 'a.id', '=', 't.acid')
+            ->join('finance_groups as g', 'g.group_code', '=', 'a.account_group_code')
+            ->whereIn('g.group_name', ['Cash in hand', 'Mobile Bank', 'Bank Account'])
+            ->whereDate('t.voucher_date', $date)
+            ->groupBy('a.id', 'a.account_name')
+            ->selectRaw("a.account_name, SUM(IF(t.balance_type = 'Dr', t.amount, 0)) AS money_in,
+                         SUM(IF(t.balance_type = 'Cr', t.amount, 0)) AS money_out")
+            ->get();
+
+        $total = fn ($type, $side) => DB::table('finance_transactions')->whereDate('voucher_date', $date)
+            ->where('type', $type)->where('balance_type', $side)->whereNull('payment_type')->sum('amount');
+        $sales = $total('SV', 'Dr');
+        $returns = $total('SR', 'Cr');
+
+        return view('pages.pharmacy.day_closing', compact('date', 'accounts', 'sales', 'returns'));
     }
 
     // ------------------------------------------------------------------ expiry

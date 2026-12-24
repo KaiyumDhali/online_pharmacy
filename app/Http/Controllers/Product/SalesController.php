@@ -838,6 +838,7 @@ class SalesController extends Controller
         $transaction_id = $request->input('transaction_id');
 
         DB::beginTransaction();
+        \App\Services\InvoiceHistory::snapshot($invoiceNo);
         try {
             // keep the original cost price, otherwise profit reports break
             $oldCost = Stock::where('invoice_no', $invoiceNo)->pluck('purchase_price', 'product_id');

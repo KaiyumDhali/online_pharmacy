@@ -84,7 +84,8 @@
 
                                     <div class="form-group col-md-4">
                                         <label>{{ __('Select Product') }}</label>
-                                        <select id="changeProduct" class="form-select form-select-sm"
+                                        <input type="text" id="scan_code" class="form-control form-control-sm mb-2" placeholder="Scan barcode" autocomplete="off">
+<select id="changeProduct" class="form-select form-select-sm"
                                             name="product_id">
                                             <option value="">Select Product</option>
                                         </select>
@@ -670,6 +671,23 @@
     </div>
     <!--end::Unit Modal - Create App-->
 
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        $('#scan_code').on('keydown', function (e) {
+            if (e.key !== 'Enter') { return; }
+            e.preventDefault(); // the scanner's Enter must not submit the sale
+            var code = this.value.trim(), box = this;
+            if (!code) { return; }
+            $.getJSON("{{ route('products.search') }}", { q: code, saleable: 1 }, function (data) {
+                var p = data.results[0];
+                box.value = '';
+                if (!p) { alert('Product not found: ' + code); return; }
+                $('#changeProduct').append(new Option(p.text, p.id, true, true))
+                    .trigger('change').trigger({ type: 'select2:select', params: { data: p } });
+            });
+        });
+    });
+</script>
 </x-default-layout>
 
 <script type="text/javascript">
