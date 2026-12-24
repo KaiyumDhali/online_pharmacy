@@ -65,10 +65,10 @@
                                             </div>
                                         </div>
                                             <div class="form-group col-md-4 ">
-                                            <label>{{ __('Select Shelf') }}</label>
+                                            <label>{{ __('Select Warehouse') }}</label>
                                             <select id="warehouseId" class="form-select form-select-sm"
                                                 name="warehouse_id" data-control="select2" data-hide-search="false">
-                                                <option value="" disabled selected>Select Shelf</option>
+                                                <option value="" disabled selected>Select Warehouse</option>
                                                 @foreach ($warehouses as $warehouse)
                                                     <option value="{{ $warehouse->id }}">
                                                         {{ $warehouse->name }}
@@ -77,8 +77,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    @include('pages.product.stock._rack-shelf')
-<div class="row">
+                                    <div class="row">
                                     
 
                                         <div class="form-group col-md-6 my-3">
@@ -95,7 +94,8 @@
                                                 id="product_name" name="product_name " />
                                         </div>
                                     </div>
-                                    <div class="row ">
+                                    @include('pages.product.stock._rack-shelf')
+<div class="row ">
                                         <!-- Existing Fields -->
                                         <div class="form-group col-md-2 my-3">
                                             <label for="order">{{ __('Code') }}</label>

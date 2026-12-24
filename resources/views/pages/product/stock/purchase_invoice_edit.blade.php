@@ -34,10 +34,10 @@
                             <div class="col-md-12 pb-3">
                                 <div class="row">
                                     <div class="form-group col-md-6 my-3">
-                                        <label>{{ __('Select Shelf') }}</label>
+                                        <label>{{ __('Select Warehouse') }}</label>
                                         <select id="warehouseId" class="form-select form-select-sm" name="warehouse_id"
                                             data-control="select2" data-hide-search="false">
-                                            <option value="" disabled selected>Select Shelf</option>
+                                            <option value="" disabled selected>Select Warehouse</option>
                                             @foreach ($warehouses as $warehouse)
                                                 <option value="{{ $warehouse->id }}"
                                                     @if ($stocks && isset($stocks[0]->warehouse_id) && $warehouse->id == $stocks[0]->warehouse_id) selected @endif>
