@@ -9,6 +9,7 @@
         <div id="kt_app_content_container" class="app-container">
             <div class="card card-flush">
                 <div class="card-header align-items-center py-5 gap-2 gap-md-5">
+                    <a href="{{ route('pharmacy.low_stock_export') }}" class="btn btn-sm btn-primary m-3">Download purchase order (CSV)</a>
                     <div class="card-title">
                         <input type="text" id="pharmacy_search" autocomplete="off"
                             class="form-control form-control-solid w-300px p-2" placeholder="Search..." />

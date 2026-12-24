@@ -84,7 +84,8 @@
 
                                     <div class="form-group col-md-4">
                                         <label>{{ __('Select Product') }}</label>
-                                        <input type="text" id="scan_code" class="form-control form-control-sm mb-2" placeholder="Scan barcode" autocomplete="off">
+                                        <a href="{{ url()->current() }}" target="_blank" class="btn btn-sm btn-light-primary mb-2">New bill in new tab (hold this one)</a>
+<input type="text" id="scan_code" class="form-control form-control-sm mb-2" placeholder="Scan barcode" autocomplete="off">
 <select id="changeProduct" class="form-select form-select-sm"
                                             name="product_id">
                                             <option value="">Select Product</option>
@@ -415,6 +416,7 @@
                             <div class="card-header min-h-40px"><h6 class="card-title text-danger">Prescription details (required for Rx / controlled drugs)</h6></div>
                             <div class="card-body py-3">
                                 <div class="row g-3">
+                                    <div class="col-md-3"><label class="form-label">Prescription photo</label><input type="file" name="rx_image" accept="image/*" class="form-control form-control-sm"></div>
                                     <div class="col-md-3"><label class="form-label">Patient name *</label>
                                         <input type="text" class="form-control form-control-sm" name="rx_patient_name" value="{{ old('rx_patient_name') }}"></div>
                                     <div class="col-md-1"><label class="form-label">Age</label>

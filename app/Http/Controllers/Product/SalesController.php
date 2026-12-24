@@ -386,6 +386,7 @@ class SalesController extends Controller
             'customer_id' => 'required',
             'givenAmount' => 'required',
             'table_product_id' => 'required',
+            'rx_image' => 'nullable|image|max:4096',
         ]);
 
         if ($validator->fails()) {
@@ -515,7 +516,9 @@ class SalesController extends Controller
             }
 
             if ($hasRx) {
-                Prescription::create([
+                $image = $request->hasFile('rx_image') && \Illuminate\Support\Facades\Schema::hasColumn('prescriptions', 'image_path')
+                    ? ['image_path' => $request->file('rx_image')->store('prescriptions', 'local')] : [];
+                Prescription::create($image + [
                     'invoice_no' => $salesNumber,
                     'customer_id' => $customerId,
                     'patient_name' => $request->input('rx_patient_name'),

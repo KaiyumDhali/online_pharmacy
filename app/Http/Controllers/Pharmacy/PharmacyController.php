@@ -314,8 +314,34 @@ class PharmacyController extends Controller
             })
             ->editColumn('has_controlled_drug', fn ($r) => $r->has_controlled_drug
                 ? '<span class="badge badge-light-danger">Controlled</span>' : '<span class="badge badge-light-warning">Rx</span>')
-            ->rawColumns(['has_controlled_drug'])
+            ->editColumn('invoice_no', fn ($r) => empty($r->image_path) ? e($r->invoice_no)
+                : '<a target="_blank" href="' . route('pharmacy.prescription_image', $r->id) . '">' . e($r->invoice_no) . ' (photo)</a>')
+            ->rawColumns(['has_controlled_drug', 'invoice_no'])
             ->toJson();
+    }
+
+    public function prescriptionImage($id)
+    {
+        $path = DB::table('prescriptions')->where('id', (int) $id)->value('image_path');
+        abort_unless($path && \Illuminate\Support\Facades\Storage::disk('local')->exists($path), 404);
+
+        return response()->file(\Illuminate\Support\Facades\Storage::disk('local')->path($path));
+    }
+
+    /** Low stock list as a CSV purchase order. */
+    public function lowStockExport()
+    {
+        $rows = $this->lowStockQuery()->orderBy('products.manufacturer')->orderBy('products.product_name')->get();
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Company', 'Product', 'Generic', 'Unit', 'In stock', 'Order qty']);
+            foreach ($rows as $r) {
+                fputcsv($out, [$r->manufacturer, $r->product_name, $r->generic_name, $r->unit_name, $r->qty, $r->suggested_order_qty]);
+            }
+            fclose($out);
+        }, 'purchase-order-' . date('Y-m-d') . '.csv');
     }
 
     // ------------------------------------------------------------------ POS helper
