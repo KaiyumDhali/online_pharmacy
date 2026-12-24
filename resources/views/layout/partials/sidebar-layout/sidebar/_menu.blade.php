@@ -432,6 +432,7 @@
                             @endcan
                             <!--end:Menu link-->
                             <!--begin:Menu link-->
+@if(config('pharmacy.modules.variations'))
                             @can('read product type')
                             <a class="menu-link {{ request()->routeIs('product_type.index*') ? 'active' : '' }}"
                                 href="{{ route('product_type.index') }}">
@@ -441,6 +442,7 @@
                                 <span class="menu-title">Product Group</span>
                             </a>
                             @endcan
+@endif
                             <!--end:Menu link-->
                             <!--begin:Menu link-->
                             @can('read category')
@@ -476,6 +478,7 @@
                             @endcan
                             <!--end:Menu link-->
                             <!--begin:Menu link-->
+@if(config('pharmacy.modules.variations'))
                             @can('read product fragrance')
                             <a class="menu-link {{ request()->routeIs('product_fragrance.*') ? 'active' : '' }}"
                                 href="{{ route('product_fragrance.index') }}">
@@ -485,8 +488,10 @@
                                 <span class="menu-title">Fragrance</span>
                             </a>
                             @endcan
+@endif
                             <!--end:Menu link-->
                             <!--begin:Menu link-->
+@if(config('pharmacy.modules.variations'))
                             @can('read color')
                             <a class="menu-link {{ request()->routeIs('colors.*') ? 'active' : '' }}"
                                 href="{{ route('colors.index') }}">
@@ -496,8 +501,10 @@
                                 <span class="menu-title">Color</span>
                             </a>
                             @endcan
+@endif
                             <!--end:Menu link-->
                             <!--begin:Menu link-->
+@if(config('pharmacy.modules.variations'))
                             @can('read size')
                             <a class="menu-link {{ request()->routeIs('sizes.*') ? 'active' : '' }}"
                                 href="{{ route('sizes.index') }}">
@@ -507,6 +514,7 @@
                                 <span class="menu-title">Size</span>
                             </a>
                             @endcan
+@endif
                             <!--end:Menu link-->
                             <!--begin:Menu link-->
                             @can('read unit')
@@ -828,6 +836,7 @@
             {{-- End: Product sales Menu item --}}
 
             {{-- Add: Service --}}
+@if(config('pharmacy.modules.service'))
             @canany(['read product service', 'write product service', 'create product service', 'read pending product
             service', 'read complete product service'])
             <div data-kt-menu-trigger="click"
@@ -887,6 +896,7 @@
                 <!--end:Menu sub-->
             </div>
             @endcanany
+@endif
             {{-- End: Service --}}
 
             {{-- Add: Service --}}
@@ -1071,23 +1081,12 @@
                 <!--end:Menu link-->
                 <!--begin:Menu link-->
                 @can('read stock report')
-                <a class="menu-link {{ request()->routeIs('finish_good_wise_stock_report*') ? 'active' : '' }}"
-                    href="{{ route('finish_good_wise_stock_report') }}">
+                <a class="menu-link {{ request()->routeIs('stock_report*') ? 'active' : '' }}"
+                    href="{{ route('stock_report') }}">
                     <span class="menu-bullet">
                         <span class="bullet bullet-dot"></span>
                     </span>
-                    <span class="menu-title">Finish Goods Stock</span>
-                </a>
-                @endcan
-                <!--end:Menu link-->
-                <!--begin:Menu link-->
-                @can('read stock report')
-                <a class="menu-link {{ request()->routeIs('material_wise_stock_report*') ? 'active' : '' }}"
-                    href="{{ route('material_wise_stock_report') }}">
-                    <span class="menu-bullet">
-                        <span class="bullet bullet-dot"></span>
-                    </span>
-                    <span class="menu-title">RAW Material Stock</span>
+                    <span class="menu-title">Stock Report</span>
                 </a>
                 @endcan
                 <!--end:Menu link-->
@@ -1313,6 +1312,7 @@
 {{-- End: Finance Menu item --}}
 
 {{-- Add: Employee Menu item --}}
+@if(config('pharmacy.modules.hr'))
 @canany(['read employee', 'read employee ledger'])
 <div data-kt-menu-trigger="click"
     class="menu-item menu-accordion {{ request()->routeIs('employee_type*', 'employees*', 'employee_ledger*') ? 'here show' : '' }}">
@@ -1371,6 +1371,7 @@
     <!--end:Menu sub-->
 </div>
 @endcanany
+@endif
 {{-- End: Employee Menu item --}}
 
 

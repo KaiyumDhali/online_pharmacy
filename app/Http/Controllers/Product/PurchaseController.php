@@ -350,7 +350,7 @@ public function store(Request $request)
     // purchaseInvoiceReturn
     public function purchaseInvoiceReturn($invoiceNo)
     {
-        $products = Product::where('is_purchaseable', 1)->where('status', 1)->get();
+        $products = Product::where('status', 1)->get();
         $units = ProductUnit::get();
         // $suppliers = Supplier::where('status', 1)->get();
         $supplierAccounts = FinanceAccount::where('account_status', 1)->where('account_group_code', '400010001')->get();

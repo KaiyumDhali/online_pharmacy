@@ -41,7 +41,8 @@
                             <!--begin::Status-->
                             <div class="card card-flush py-4">
 
-                                <div class="card-body pt-0 pb-2 d-flex align-items-center">
+                                @if(config('pharmacy.modules.variations'))
+<div class="card-body pt-0 pb-2 d-flex align-items-center">
                                     <div class="flex-grow-1">
                                         <label class="required form-label">Product Group</label>
                                         <select class="form-select form-select-sm" data-control="select2" name="type_id"
@@ -57,6 +58,7 @@
                                         Add
                                     </a>
                                 </div>
+@endif
 
 
                                 <div class="card-body pt-0 pb-2 d-flex align-items-center">
@@ -131,7 +133,8 @@
 
 
 
-                                <div class="card-body pt-0 pb-2 d-flex align-items-center">
+                                @if(config('pharmacy.modules.variations'))
+<div class="card-body pt-0 pb-2 d-flex align-items-center">
                                     <div class="flex-grow-1">
                                         <label class=" form-label">Product Fragrance </label>
                                         <select class="form-select form-select-sm" data-control="select2"
@@ -147,8 +150,10 @@
                                         Add
                                     </a>
                                 </div>
+@endif
 
-                                <div class="card-body pt-0 pb-2 d-flex align-items-center">
+                                @if(config('pharmacy.modules.variations'))
+<div class="card-body pt-0 pb-2 d-flex align-items-center">
                                     <div class="flex-grow-1">
                                         <label class=" form-label">Product Color</label>
                                         <select class="form-select form-select-sm" data-control="select2"
@@ -164,8 +169,10 @@
                                         Add
                                     </a>
                                 </div>
+@endif
 
-                                <div class="card-body pt-0 pb-2 d-flex align-items-center">
+                                @if(config('pharmacy.modules.variations'))
+<div class="card-body pt-0 pb-2 d-flex align-items-center">
                                     <div class="flex-grow-1">
                                         <label class=" form-label">Product Size</label>
                                         <select class="form-select form-select-sm" data-control="select2" name="size_id"
@@ -181,6 +188,7 @@
                                         Add
                                     </a>
                                 </div>
+@endif
 
 
                                 <div class="card-body pt-0 pb-2 d-flex align-items-center">
@@ -222,7 +230,8 @@
 
 
 
-                                    <div class="col-12 col-md-6">
+                                    @if(config('pharmacy.modules.manufacturing'))
+<div class="col-12 col-md-6">
                                         <div class="card-body pt-0 pb-2">
                                             <div class=" fv-row fv-plugins-icon-container">
                                                 <label class=" form-label"> HS Code (Raw material)</label>
@@ -232,6 +241,7 @@
                                             </div>
                                         </div>
                                     </div>
+@endif
                                     <div class="col-12 col-md-6">
                                         <div class="card-body pt-0 pb-2">
                                             <div class="product fv-row fv-plugins-icon-container">
@@ -406,7 +416,8 @@
                                             </div>
                                         </div>
                                     </div> --}}
-                                    <div class="col-12 col-md-3">
+                                    @if(config('pharmacy.modules.manufacturing'))
+<div class="col-12 col-md-3">
                                         <div class="card-body py-3">
                                             <div class="product fv-row fv-plugins-icon-container">
                                                 <label
@@ -419,8 +430,10 @@
                                             </div>
                                         </div>
                                     </div>
+@endif
 
-                                    <div class="col-12 col-md-3">
+                                    @if(config('pharmacy.modules.manufacturing'))
+<div class="col-12 col-md-3">
                                         <div class="card-body py-3">
                                             <div class="product fv-row fv-plugins-icon-container">
                                                 <label
@@ -433,7 +446,9 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-12 col-md-3">
+@endif
+                                    @if(config('pharmacy.modules.manufacturing'))
+<div class="col-12 col-md-3">
                                         <div class="card-body py-3">
                                             <div class="product fv-row fv-plugins-icon-container">
                                                 <label
@@ -446,7 +461,9 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-12 col-md-3">
+@endif
+                                    @if(config('pharmacy.modules.manufacturing'))
+<div class="col-12 col-md-3">
                                         <div class="card-body py-3">
                                             <div class="product fv-row fv-plugins-icon-container">
                                                 <label
@@ -458,7 +475,9 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-12 col-md-3">
+@endif
+                                    @if(config('pharmacy.modules.manufacturing'))
+<div class="col-12 col-md-3">
                                         <div class="card-body py-3">
                                             <div class="product fv-row fv-plugins-icon-container">
                                                 <label
@@ -471,6 +490,7 @@
                                             </div>
                                         </div>
                                     </div>
+@endif
                                 </div>
                             </div>
                             <!--end::General options-->

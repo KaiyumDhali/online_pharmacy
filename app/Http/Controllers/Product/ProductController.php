@@ -139,12 +139,6 @@ class ProductController extends Controller
                 'products.is_controlled_drug', 'product_units.unit_name'
             );
 
-        if ($request->boolean('saleable')) {
-            $query->where('products.is_saleable', 1);
-        }
-        if ($request->boolean('purchaseable')) {
-            $query->where('products.is_purchaseable', 1);
-        }
 
         if ($term !== '') {
             $query->where(function ($w) use ($term) {
@@ -274,8 +268,8 @@ class ProductController extends Controller
         }
 
         $input['pack_size'] = empty($input['pack_size']) ? 0 : $input['pack_size'];
-        $input['is_purchaseable'] = empty($input['is_purchaseable']) ? 0 : $input['is_purchaseable'];
-        $input['is_saleable'] = empty($input['is_saleable']) ? 0 : $input['is_saleable'];
+        $input['is_purchaseable'] = 1; // every pharmacy product can be bought and sold
+        $input['is_saleable'] = 1; // every pharmacy product can be bought and sold
         $input['is_produceable'] = empty($input['is_produceable']) ? 0 : $input['is_produceable'];
         $input['is_consumable'] = empty($input['is_consumable']) ? 0 : $input['is_consumable'];
         $input['is_prescription_required'] = empty($input['is_prescription_required']) ? 0 : 1;
@@ -360,8 +354,8 @@ class ProductController extends Controller
             $input['product_image2'] = $image_path;
         }
         $input['pack_size'] = empty($input['pack_size']) ? 0 : $input['pack_size'];
-        $input['is_purchaseable'] = empty($input['is_purchaseable']) ? 0 : $input['is_purchaseable'];
-        $input['is_saleable'] = empty($input['is_saleable']) ? 0 : $input['is_saleable'];
+        $input['is_purchaseable'] = 1; // every pharmacy product can be bought and sold
+        $input['is_saleable'] = 1; // every pharmacy product can be bought and sold
         $input['is_produceable'] = empty($input['is_produceable']) ? 0 : $input['is_produceable'];
         $input['is_consumable'] = empty($input['is_consumable']) ? 0 : $input['is_consumable'];
         $input['is_prescription_required'] = empty($input['is_prescription_required']) ? 0 : 1;
