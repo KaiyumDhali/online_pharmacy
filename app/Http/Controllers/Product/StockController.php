@@ -112,11 +112,11 @@ public function productDetails($id)
     // Product Details 2
     public function productDetails_2($product_code)
     {
-        $productDetails_2 = Product::select('products.id', 'products.product_name', 'products.product_code', 'products.unit_id', 'products.purchase_price', 'products.sales_price', 'products.pack_size')
+        $productDetails_2 = Product::select('products.id', 'products.product_name', 'products.product_code', 'products.unit_id', 'products.purchase_price', 'products.sales_price', 'products.pack_size', 'products.is_prescription_required', 'products.is_controlled_drug')
             ->with('unit')
             ->withSum('productStock', 'stock_in_quantity') 
             ->withSum('productStock', 'stock_out_quantity')
-            ->where('product_code', $product_code)
+            ->where(fn ($q) => $q->where('product_code', $product_code)->orWhere('barcode', $product_code))
             ->first();
         return response()->json($productDetails_2);
     }

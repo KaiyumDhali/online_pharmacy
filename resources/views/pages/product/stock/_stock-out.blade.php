@@ -32,6 +32,7 @@
                         <div class="col-md-12 card shadow">
                             <div class="card-header px-2 mx-0 d-flex justify-content-between align-items-center">
                                 <h1 class="h3 mb-0 text-gray-800">{{ __('Sales') }}</h1>
+<a href="{{ url()->current() }}" target="_blank" class="btn btn-sm btn-light-primary">New bill (new tab)</a>
                             </div>
 
                             <div class="card-body py-3 px-2">
@@ -84,9 +85,7 @@
 
                                     <div class="form-group col-md-4">
                                         <label>{{ __('Select Product') }}</label>
-                                        <a href="{{ url()->current() }}" target="_blank" class="btn btn-sm btn-light-primary mb-2">New bill in new tab (hold this one)</a>
-<input type="text" id="scan_code" class="form-control form-control-sm mb-2" placeholder="Scan barcode" autocomplete="off">
-<select id="changeProduct" class="form-select form-select-sm"
+                                        <select id="changeProduct" class="form-select form-select-sm"
                                             name="product_id">
                                             <option value="">Select Product</option>
                                         </select>
@@ -673,23 +672,6 @@
     </div>
     <!--end::Unit Modal - Create App-->
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        $('#scan_code').on('keydown', function (e) {
-            if (e.key !== 'Enter') { return; }
-            e.preventDefault(); // the scanner's Enter must not submit the sale
-            var code = this.value.trim(), box = this;
-            if (!code) { return; }
-            $.getJSON("{{ route('products.search') }}", { q: code, saleable: 1 }, function (data) {
-                var p = data.results[0];
-                box.value = '';
-                if (!p) { alert('Product not found: ' + code); return; }
-                $('#changeProduct').append(new Option(p.text, p.id, true, true))
-                    .trigger('change').trigger({ type: 'select2:select', params: { data: p } });
-            });
-        });
-    });
-</script>
 </x-default-layout>
 
 <script type="text/javascript">
@@ -785,7 +767,8 @@ function fetchProductDetails(productID) {
                 let product = data.product;
                 let present_stock = (product.product_stock_sum_stock_in_quantity - product.product_stock_sum_stock_out_quantity).toFixed(2);
 
-                $('#product_id_2').val(product.id);
+                if (Number(product.is_prescription_required) || Number(product.is_controlled_drug)) { $('#rx_card').removeClass('d-none'); }
+                    $('#product_id_2').val(product.id);
                 $('#product_name').val(product.product_name);
                 $('#product_code').val(product.product_code);
                 $('#sales_unit').val(product.unit?.unit_name || '');
