@@ -133,6 +133,13 @@ class PharmacyController extends Controller
         ]);
     }
 
+    public function location(Request $request)
+    {
+        return response()->json([
+            'location' => DB::table('products')->where('id', (int) $request->query('id'))->value('rack_location'),
+        ]);
+    }
+
     public function expiredOut(Request $request)
     {
         return $this->removeBatch($request, false);

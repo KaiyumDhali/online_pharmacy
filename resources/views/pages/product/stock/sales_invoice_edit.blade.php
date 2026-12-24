@@ -32,7 +32,8 @@
                         </div>
                         <div class="card-body py-3 px-2 mx-0">
                             <div class="col-md-12 pb-3">
-                                <div class="row">
+                                @include('pages.product.stock._location')
+<div class="row">
                                     <div class="form-group col-md-6 my-3">
                                         <label>{{ __('Select Warehouse') }}</label>
                                         <select id="warehouseId" class="form-select form-select-sm" name="warehouse_id"

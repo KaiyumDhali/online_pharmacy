@@ -75,7 +75,8 @@
                                 </div>
 
                                 {{-- ========== SECOND ROW: POS PRODUCT INPUTS ========== --}}
-                                <div class="row align-items-end mt-3">
+                                @include('pages.product.stock._location')
+<div class="row align-items-end mt-3">
                                     <div class="form-group col-md-4">
                                         <label>{{ __('Select Product POS') }}</label>
                                         <input type="text" class="form-control form-control-sm" id="change_product_2" name="product_code_scan" placeholder="Scan or enter code">

@@ -447,6 +447,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('pharmacy/expiry_replace', [PharmacyController::class, 'expiryReplace'])->name('pharmacy.expiry_replace');
     });
 
+    Route::get('pharmacy/location', [PharmacyController::class, 'location'])->name('pharmacy.locations');
+
     // pharmacy pages (expiry, low stock, prescriptions)
     Route::prefix('pharmacy')->group(function () {
         Route::get('expiry_history', [PharmacyController::class, 'expiryHistory'])->name('pharmacy.expiry_history')->middleware('permission:read stock report');
