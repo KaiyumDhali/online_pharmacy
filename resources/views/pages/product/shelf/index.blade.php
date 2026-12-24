@@ -74,7 +74,7 @@
                         </div>
 
                         <!-- Add Button -->
-                        @can('create shelf')
+                        @can('create product')
                             <a href="{{ route('shelf.create') }}" class="btn btn-sm"
                                 style="background-color:#0981AA; color:white !important;">
                                 Add Shelf
@@ -95,7 +95,7 @@
                                 <th class="min-w-150px">Rack Name</th>
                                 <th class="min-w-100px">Status</th>
 
-                                @can('write shelf')
+                                @can('write product')
                                     <th class="text-end min-w-100px">Actions</th>
                                 @endcan
                             </tr>
@@ -116,7 +116,7 @@
                                         </div>
                                     </td>
 
-                                    @can('write shelf')
+                                    @can('write product')
                                         <td class="text-end">
                                             <a href="{{ route('shelf.edit', $shelf->id) }}"
                                                 class="btn btn-sm hover-scale p-2"
