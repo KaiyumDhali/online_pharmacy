@@ -30,6 +30,17 @@ class Product extends Model
         return $this->belongsTo(ProductUnit::class, 'unit_id');
     }
     
+    // keeps rack_id and the rack_location text (used by reports) in step with the chosen shelf
+    protected static function booted()
+    {
+        static::saving(function ($product) {
+            if ($product->shelf_id && $product->isDirty('shelf_id') && ($shelf = Shelf::with('rack')->find($product->shelf_id))) {
+                $product->rack_id = $shelf->rack_id;
+                $product->rack_location = trim($shelf->rack?->name . ' / ' . $shelf->name, ' /');
+            }
+        });
+    }
+
     public function productStock(){
         return $this->hasMany(Stock::class, 'product_id');
     }

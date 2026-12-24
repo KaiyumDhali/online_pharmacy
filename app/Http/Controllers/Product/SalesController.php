@@ -1111,6 +1111,15 @@ class SalesController extends Controller
 
         $customerPayment = FinanceTransaction::where('invoice_no', $invoices)->where('acid', $acid)->where('balance_type', 'Cr')->pluck('amount')->first();
         $paymentNarration = FinanceTransaction::where('invoice_no', $invoices)->where('acid', $acid)->where('balance_type', 'Cr')->pluck('narration')->first();
+        // 80mm thermal receipt by default; add ?a4=1 to the URL for the A4 invoice
+        if (!request()->boolean('a4')) {
+            $done_by = auth()->user()->name;
+            $data['company_email'] = $companySetting->company_email;
+            return PDF::loadView('pages.pdf.sales_report_invoice_wise_pdf_pos', compact('ledger_with_balance', 'productServiceDetail', 'stocks', 'invoices', 'customerPayment', 'paymentNarration', 'data', 'done_by'))
+                ->setPaper([0, 0, 225, 900], 'portrait')
+                ->stream(Carbon::now() . '-pos_invoice.pdf');
+        }
+
         $pdf = PDF::loadView('pages.pdf.sales_report_invoice_wise_pdf', array('ledger_with_balance'=>$ledger_with_balance,'productServiceDetail' => $productServiceDetail, 'stocks' => $stocks, 'invoices' => $invoices, 'customerPayment' => $customerPayment, 'paymentNarration' => $paymentNarration, 'data' => $data));
         $pdf->setPaper('A4', 'portrait');
 

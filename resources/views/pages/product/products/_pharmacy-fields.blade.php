@@ -46,3 +46,14 @@
         </label>
     </div>
 </div>
+<div class="col-12 col-md-6">
+    <div class="card-body pt-0 pb-2">
+        <label class="form-label">Rack / Shelf</label>
+        <select name="shelf_id" class="form-select form-select-sm mb-2">
+            <option value="">-- None --</option>
+            @foreach (\App\Models\Shelf::with('rack')->where('status', 1)->get() as $shelf)
+                <option value="{{ $shelf->id }}" @selected(old('shelf_id', $p->shelf_id ?? null) == $shelf->id)>{{ $shelf->rack?->name }} / {{ $shelf->name }}</option>
+            @endforeach
+        </select>
+    </div>
+</div>

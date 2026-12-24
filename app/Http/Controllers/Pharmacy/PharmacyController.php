@@ -101,6 +101,85 @@ class PharmacyController extends Controller
             ->toJson();
     }
 
+    public function expiredOut(Request $request)
+    {
+        return $this->removeBatch($request, false);
+    }
+
+    public function expiryReplace(Request $request)
+    {
+        return $this->removeBatch($request, true);
+    }
+
+    // Takes stock out of one batch; for a supplier replacement the new batch is stocked in too.
+    private function removeBatch(Request $request, bool $replace)
+    {
+        $data = $request->validate([
+            'product_id' => 'required|integer|exists:products,id',
+            'batch_no' => 'nullable|string',
+            'expiry_date' => 'required|date',
+            'qty' => 'required|numeric|gt:0',
+            'new_batch' => ($replace ? 'required' : 'nullable') . '|string',
+            'new_expiry' => ($replace ? 'required' : 'nullable') . '|date|after:today',
+            'remarks' => 'nullable|string|max:190',
+        ]);
+
+        DB::transaction(function () use ($data, $replace) {
+            $rows = DB::table('stocks')->where('product_id', $data['product_id'])
+                ->where('expiry_date', $data['expiry_date'])
+                ->where(fn ($q) => ($data['batch_no'] ?? null) === null
+                    ? $q->whereNull('batch_no')->orWhere('batch_no', '')
+                    : $q->where('batch_no', $data['batch_no']))
+                ->lockForUpdate()->get();
+
+            $left = (float) $data['qty'];
+            $price = (float) DB::table('products')->where('id', $data['product_id'])->value('purchase_price');
+            $base = [
+                'product_id' => $data['product_id'], 'stock_date' => date('Y-m-d'), 'purchase_price' => $price,
+                'status' => 1, 'done_by' => auth()->user()->name, 'created_at' => now(), 'updated_at' => now(),
+            ];
+
+            foreach ($rows->groupBy('warehouse_id') as $warehouseId => $group) {
+                $qty = min($left, $group->sum('stock_in_quantity') - $group->sum('stock_out_quantity'));
+                if ($qty <= 0) continue;
+                $left -= $qty;
+
+                DB::table('stocks')->insert($base + [
+                    'warehouse_id' => $warehouseId ?: null,
+                    'stock_type' => $replace ? 'expiry_replace_out' : 'expired_out',
+                    'batch_no' => $data['batch_no'] ?? null, 'expiry_date' => $data['expiry_date'],
+                    'stock_in_quantity' => 0, 'stock_out_quantity' => $qty,
+                    'stock_out_unit_price' => $price, 'stock_out_total_amount' => $qty * $price,
+                    'remarks' => $data['remarks'] ?? ($replace ? 'Supplier replace' : 'Expired'),
+                ]);
+                if ($replace) {
+                    DB::table('stocks')->insert($base + [
+                        'warehouse_id' => $warehouseId ?: null, 'stock_type' => 'expiry_replace_in',
+                        'batch_no' => $data['new_batch'], 'expiry_date' => $data['new_expiry'],
+                        'stock_in_quantity' => $qty, 'stock_out_quantity' => 0,
+                        'stock_in_unit_price' => $price, 'stock_in_total_amount' => $qty * $price,
+                        'remarks' => $data['remarks'] ?? 'Supplier replace',
+                    ]);
+                }
+            }
+
+            if ($left > 0.0001) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['qty' => 'Quantity is more than the stock of this batch.']);
+            }
+        });
+
+        return back()->with('success', $replace ? 'Batch replaced.' : 'Expired stock removed.');
+    }
+
+    public function expiryHistory()
+    {
+        $rows = DB::table('stocks as s')->join('products as p', 'p.id', '=', 's.product_id')
+            ->whereIn('s.stock_type', ['expired_out', 'expiry_replace_out', 'expiry_replace_in'])
+            ->select('s.*', 'p.product_name')->orderByDesc('s.id')->paginate(50);
+
+        return view('pages.pharmacy.expiry_history', compact('rows'));
+    }
+
     // ------------------------------------------------------------------ low stock
     private function lowStockQuery()
     {

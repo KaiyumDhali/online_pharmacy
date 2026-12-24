@@ -437,8 +437,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Production
+    Route::middleware('permission:create product')->group(function () {
+        Route::resource('product/rack', \App\Http\Controllers\RackController::class)->except(['show', 'destroy']);
+        Route::resource('product/shelf', \App\Http\Controllers\ShelfController::class)->except(['show']);
+    });
+    Route::middleware('permission:write product')->group(function () {
+        Route::post('pharmacy/expired_out', [PharmacyController::class, 'expiredOut'])->name('pharmacy.expired_out');
+        Route::post('pharmacy/expiry_replace', [PharmacyController::class, 'expiryReplace'])->name('pharmacy.expiry_replace');
+    });
+
     // pharmacy pages (expiry, low stock, prescriptions)
     Route::prefix('pharmacy')->group(function () {
+        Route::get('expiry_history', [PharmacyController::class, 'expiryHistory'])->name('pharmacy.expiry_history')->middleware('permission:read stock report');
         Route::get('dashboard', [PharmacyController::class, 'dashboard'])->name('pharmacy.dashboard');
         Route::get('expiry', [PharmacyController::class, 'expiry'])->name('pharmacy.expiry');
         Route::get('expiry_data', [PharmacyController::class, 'expiryData'])->name('pharmacy.expiry_data');

@@ -2,11 +2,28 @@
     <div id="kt_app_toolbar" class="app-toolbar py-3 py-lg-6">
         <div id="kt_app_toolbar_container" class="app-container d-flex flex-stack">
             <h1 class="page-heading d-flex text-dark fw-bold fs-3 flex-column justify-content-center my-0">Expiry &amp; Batch Stock</h1>
+            <a href="{{ route('pharmacy.expiry_history') }}" class="btn btn-sm btn-light">Out / Replace History</a>
             <a href="{{ route('pharmacy.dashboard') }}" class="btn btn-sm btn-light-primary">Pharmacy Dashboard</a>
         </div>
     </div>
     <div id="kt_app_content" class="app-content flex-column-fluid">
         <div id="kt_app_content_container" class="app-container">
+            @if (session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
+            @if ($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
+            @can('write product')
+            <form method="POST" id="batch_form" class="card card-body mb-4 d-none">
+                @csrf
+                <input type="hidden" name="product_id"><input type="hidden" name="batch_no"><input type="hidden" name="expiry_date">
+                <h5 id="batch_title"></h5>
+                <div class="d-flex flex-wrap gap-3">
+                    <input type="number" step="0.01" min="0.01" name="qty" class="form-control w-150px" placeholder="Qty" required>
+                    <input name="new_batch" class="form-control w-200px replace-only" placeholder="New batch no">
+                    <input type="date" name="new_expiry" class="form-control w-200px replace-only">
+                    <input name="remarks" class="form-control w-250px" placeholder="Remarks">
+                    <button class="btn btn-primary">Save</button>
+                </div>
+            </form>
+            @endcan
             <div class="card card-flush">
                 <div class="card-header align-items-center py-5 gap-2 gap-md-5">
                     <div class="card-title">
@@ -38,6 +55,7 @@
                                 <th>Unit</th>
                                 <th>Value (cost)</th>
                                 <th>Rack</th>
+                                <th>Action</th>
                             </tr>
                         </thead>
                         <tbody class="fw-semibold text-gray-600"></tbody>
@@ -71,8 +89,23 @@
                 {data: 'remaining', name: 'b.remaining', className: 'text-end'},
                 {data: 'unit_name', name: 'product_units.unit_name', defaultContent: ''},
                 {data: 'stock_value', name: 'stock_value', className: 'text-end'},
-                {data: 'rack_location', name: 'products.rack_location', defaultContent: ''}
+                {data: 'rack_location', name: 'products.rack_location', defaultContent: ''},
+                {data: null, orderable: false, searchable: false, render: function () {
+                    return @json(auth()->user()->can('write product'))
+                        ? '<button type="button" class="btn btn-sm btn-light-danger batch-act" data-type="out">Out</button> <button type="button" class="btn btn-sm btn-light-primary batch-act" data-type="replace">Replace</button>'
+                        : '';
+                }}
             ]
+        });
+        $('#pharmacy_table').on('click', '.batch-act', function () {
+            var r = table.row($(this).closest('tr')).data(), replace = $(this).data('type') === 'replace';
+            var f = $('#batch_form').removeClass('d-none');
+            f.attr('action', replace ? "{{ route('pharmacy.expiry_replace') }}" : "{{ route('pharmacy.expired_out') }}");
+            ['product_id', 'batch_no', 'expiry_date'].forEach(function (k) { f.find('[name=' + k + ']').val(r[k]); });
+            f.find('[name=qty]').val(String(r.remaining).replace(/,/g, ''));
+            f.find('.replace-only').toggle(replace).prop('required', replace);
+            $('#batch_title').text((replace ? 'Supplier replace: ' : 'Expired out: ') + $('<p>').html(r.product_name).text() + ' (batch ' + (r.batch_no || '-') + ')');
+            f[0].scrollIntoView({behavior: 'smooth'});
         });
         var timer;
         $('#pharmacy_search').on('keyup', function () {

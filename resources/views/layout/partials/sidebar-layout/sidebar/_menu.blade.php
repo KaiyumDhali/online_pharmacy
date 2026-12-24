@@ -561,6 +561,12 @@
             </div>
             @endcan
             @can('read stock report')
+            @can('create product')
+            <div class="menu-item"><a class="menu-link {{ request()->routeIs('rack.*') ? 'active' : '' }}" href="{{ route('rack.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Rack</span></a></div>
+            @endcan
+            @can('create product')
+            <div class="menu-item"><a class="menu-link {{ request()->routeIs('shelf.*') ? 'active' : '' }}" href="{{ route('shelf.index') }}"><span class="menu-bullet"><span class="bullet bullet-dot"></span></span><span class="menu-title">Shelf</span></a></div>
+            @endcan
             <div class="menu-item">
                 <a class="menu-link {{ request()->routeIs('pharmacy.prescriptions') ? 'active' : '' }}" href="{{ route('pharmacy.prescriptions') }}">
                     <span class="menu-bullet"><span class="bullet bullet-dot"></span></span>
