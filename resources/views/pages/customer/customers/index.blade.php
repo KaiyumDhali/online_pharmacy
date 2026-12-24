@@ -99,9 +99,9 @@
 
                         <style>
                             .btn-add-supplier {
-                            background-color: #0981AA !important;
+                            background:var(--ph-primary) !important;
                             color: white !important;
-                            border: 1px solid #0981AA !important;
+                            border: 1px solid var(--ph-primary) !important;
                             transition: all 0.3s ease-in-out;
                             }
 
@@ -160,7 +160,7 @@
                                         @can('write customer')
                                             <!-- edit Button -->
                                             <a href="{{ route('customers.edit', $customer->id) }}"
-                                            style="background-color:#0981AA; color:white !important;"
+                                            style="background:var(--ph-primary); color:white !important;"
                                                 class="btn btn-sm hover-scale p-2" data-bs-toggle="tooltip"
                                                 data-bs-placement="top" title="Edit"><i
                                                     class="bi bi-check2-square fs-2 ms-1" style="color:white !important;"></i>

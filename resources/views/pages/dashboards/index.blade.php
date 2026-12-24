@@ -26,13 +26,11 @@
             // $supplierCount = \App\Models\Supplier::where('status', 1)->get()->count();
             $coustomerCount = \App\Models\FinanceAccount::where('account_status', 1)
                 ->where('account_group_code', '100020001')
-                ->get()
                 ->count();
             $supplierCount = \App\Models\FinanceAccount::where('account_status', 1)
                 ->where('account_group_code', '400010001')
-                ->get()
                 ->count();
-            $employeeCount = \App\Models\Employee::where('status', 1)->get()->count();
+            $employeeCount = \App\Models\Employee::where('status', 1)->count();
             $productCount = \App\Models\Product::where('status', 1)->count();
 
             // $totalSalesCount = \App\Models\Stock::sum('stock_out_total_amount');
@@ -165,6 +163,58 @@
         @section('title')
             Dashboard
         @endsection
+
+        @php
+            $phStats = \App\Services\PharmacyStats::counts();
+            $hour = (int) now()->format('G');
+            $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
+        @endphp
+
+        {{-- welcome + quick actions --}}
+        <div class="ph-hero mb-6">
+            <h2>{{ $greeting }}, {{ auth()->user()->name }}!</h2>
+            <p>{{ now()->format('l, d F Y') }} &middot; Here is what needs your attention today.</p>
+            <div class="ph-quick">
+                <a class="primary" href="{{ route('sales.index') }}"><i class="fa-solid fa-cash-register"></i> New Sale</a>
+                <a href="{{ route('purchase.index') }}"><i class="fa-solid fa-truck-ramp-box"></i> New Purchase</a>
+                <a href="{{ route('products.create') }}"><i class="fa-solid fa-capsules"></i> Add Product</a>
+                <a href="{{ route('stock_report') }}"><i class="fa-solid fa-boxes-stacked"></i> Stock</a>
+                @can('read stock report')
+                    <a href="{{ route('pharmacy.expiry') }}"><i class="fa-solid fa-hourglass-half"></i> Expiry</a>
+                    <a href="{{ route('pharmacy.low_stock') }}"><i class="fa-solid fa-arrow-trend-down"></i> Low Stock</a>
+                @endcan
+            </div>
+        </div>
+
+        {{-- pharmacy alerts --}}
+        @can('read stock report')
+            <div class="row g-5 mb-6">
+                <div class="col-6 col-xl-3">
+                    <a href="{{ route('pharmacy.expiry') }}" class="ph-tile is-danger {{ $phStats['expired'] ? 'is-alert' : '' }}">
+                        <span class="ph-ico"><i class="fa-solid fa-circle-xmark"></i></span>
+                        <span><span class="ph-num d-block">{{ number_format($phStats['expired']) }}</span><span class="ph-lbl">Expired batches in stock</span></span>
+                    </a>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <a href="{{ route('pharmacy.expiry') }}" class="ph-tile is-warning">
+                        <span class="ph-ico"><i class="fa-solid fa-hourglass-end"></i></span>
+                        <span><span class="ph-num d-block">{{ number_format($phStats['d30']) }}</span><span class="ph-lbl">Expiring in 30 days</span></span>
+                    </a>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <a href="{{ route('pharmacy.low_stock') }}" class="ph-tile is-info">
+                        <span class="ph-ico"><i class="fa-solid fa-box-open"></i></span>
+                        <span><span class="ph-num d-block">{{ number_format($phStats['low']) }}</span><span class="ph-lbl">Low stock products</span></span>
+                    </a>
+                </div>
+                <div class="col-6 col-xl-3">
+                    <a href="{{ route('pharmacy.prescriptions') }}" class="ph-tile is-primary">
+                        <span class="ph-ico"><i class="fa-solid fa-file-prescription"></i></span>
+                        <span><span class="ph-num d-block">{{ number_format($phStats['rxToday']) }}</span><span class="ph-lbl">Prescriptions today</span></span>
+                    </a>
+                </div>
+            </div>
+        @endcan
 
         {{-- @section('breadcrumbs')
             {{ Breadcrumbs::render('dashboard') }}

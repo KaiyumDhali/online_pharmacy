@@ -160,7 +160,7 @@
 
                                     <div class="form-group col-md-2">
                                         <button type="button" id="addProduct" class="btn btn-sm px-5 mt-2"
-                                            style="background-color:#0981AA; color:white !important;">{{ __('Add to Cart') }}</button>
+                                            style="background:var(--ph-primary); color:white !important;">{{ __('Add to Cart') }}</button>
                                     </div>
                                 </div>
 
@@ -437,7 +437,7 @@
                                 name="remarks" />
                         </div>
                         <button type="submit" id="submitBtn"
-                            class="btn btn-sm px-5 mt-5" style="background-color:#0981AA; color:white !important;"
+                            class="btn btn-sm px-5 mt-5" style="background:var(--ph-primary); color:white !important;"
                             >{{ __('Sales') }}</button>
 
                     </div>

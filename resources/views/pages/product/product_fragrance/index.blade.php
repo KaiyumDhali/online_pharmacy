@@ -74,7 +74,7 @@
                     <!--begin::Card toolbar-->
                     <div class="card-toolbar flex-row-fluid justify-content-end gap-5">
                         @can('create product fragrance')
-                            <a href="#" class="btn btn-sm btn-flex"  style="background-color:#0981AA; color:white !important;"
+                            <a href="#" class="btn btn-sm btn-flex"  style="background:var(--ph-primary); color:white !important;"
                             data-bs-toggle="modal"
                                 data-bs-target="#kt_modal_new_card">
                                 Add New
@@ -123,7 +123,7 @@
                                                 {{ csrf_field() }}
                                                 {{ method_field('DELETE') }}
                                                 <button type="button" class="btn btn-sm p-2"
-                                                style="background-color:#0981AA; color:white !important;"
+                                                style="background:var(--ph-primary); color:white !important;"
                                                     data-productFragrance="{{ json_encode($productFragrance) }}"
                                                     onclick="openEditModalProductFragrance(this)">
                                                     <i class="fa fa-pencil text-white px-2"></i>
@@ -206,7 +206,7 @@
                             <a href="{{ route('product_fragrance.index') }}" id="kt_modal_new_card_cancel"
                                 class="btn btn-danger me-5">Cancel</a>
 
-                            <button type="submit" id="kt_modal_new_card_submit" class="btn " style="background-color:#0981AA; color:white !important;">
+                            <button type="submit" id="kt_modal_new_card_submit" class="btn " style="background:var(--ph-primary); color:white !important;">
                                 <span class="indicator-label">Submit</span>
                                 <span class="indicator-progress">Please wait...
                                     <span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>

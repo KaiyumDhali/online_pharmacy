@@ -85,7 +85,7 @@
                     </div>
                     <div class="d-flex flex-row-reverse pt-0 pt-md-5">
                         <button type="submit" id="searchBtn"
-                            class="btn btn-sm " style="background-color:#0981AA; color:white !important;"
+                            class="btn btn-sm " style="background:var(--ph-primary); color:white !important;"
                             >{{ __('Search') }}</button>
                     </div>
                     <div class="d-flex flex-row-reverse pt-0 pt-md-5">
@@ -96,7 +96,7 @@
                     </div>
                     <div class="d-flex flex-row-reverse pt-0 pt-md-5">
                         <a href="{{ route('damage.create') }}" class="btn btn-sm"
-                        style="background-color:#0981AA; color:white !important;"
+                        style="background:var(--ph-primary); color:white !important;"
                         >Add Damage Product</a>
                     </div>
                 </div>

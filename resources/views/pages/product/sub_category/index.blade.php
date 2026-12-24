@@ -91,7 +91,7 @@
                         <!--end::Filter-->
                         @can('create sub category')
                             <a href="{{ route('sub_category.create') }}" class="btn btn-sm"
-                            style="background-color:#0981AA; color:white !important;">Add Sub Category</a>
+                            style="background:var(--ph-primary); color:white !important;">Add Sub Category</a>
                         @endcan
                     </div>
                     <!--end::Card toolbar-->
@@ -142,7 +142,7 @@
                                     @can('write sub category')
                                         <td class="text-end">
                                             <a href="{{ route('sub_category.edit', $sub_category->id) }}"
-                                                class="btn btn-sm hover-scale p-2"style="background-color:#0981AA; color:white !important;"
+                                                class="btn btn-sm hover-scale p-2"style="background:var(--ph-primary); color:white !important;"
                                                  data-bs-toggle="tooltip"
                                                 data-bs-placement="top" title="Edit"><i
                                                     class="bi bi-check2-square fs-2 ms-1" style="color:white !important;"></i></a>

@@ -7,7 +7,7 @@
     } else {
         $company_logo_one = null;
         $company_logo_two = null;
-        $company_name = 'Comapny Name';
+        $company_name = 'Pharmacy Management System';
     }
 @endphp
 <!DOCTYPE html>
@@ -61,6 +61,8 @@
         {!! sprintf('<link rel="stylesheet" href="%s">', asset($path)) !!}
     @endforeach
     <!--end::Custom Stylesheets-->
+    <!--Pharmacy theme (loaded last so it overrides the Metronic palette)-->
+    <link rel="stylesheet" href="{{ asset('css/pharmacy-theme.css') }}?v={{ @filemtime(public_path('css/pharmacy-theme.css')) }}">
     {{-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.18/css/bootstrap-select.min.css"> --}}
 
     @livewireStyles

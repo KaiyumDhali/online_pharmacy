@@ -88,7 +88,7 @@
                         </div>
                         <!--end::Filter-->
                         @can('create size')
-                            <a href="{{ route('sizes.create') }}" class="btn btn-sm" style="background-color:#0981AA; color:white !important;"
+                            <a href="{{ route('sizes.create') }}" class="btn btn-sm" style="background:var(--ph-primary); color:white !important;"
                             >Add Size</a>
                         @endcan
                     </div>
@@ -132,7 +132,7 @@
                                         <td class="text-end">
                                             <a href="{{ route('sizes.edit', $size->id) }}"
                                                 class="btn btn-sm hover-scale p-2" 
-                                                style="background-color:#0981AA; color:white !important;"
+                                                style="background:var(--ph-primary); color:white !important;"
                                                 data-bs-toggle="tooltip"
                                                 data-bs-placement="top" title="Edit"><i
                                                     class="bi bi-check2-square fs-2 ms-1" style="color:white !important;"></i></a>

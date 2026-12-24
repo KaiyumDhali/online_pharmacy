@@ -389,7 +389,7 @@
                                 id="kt_ecommerce_add_product_cancel" class="btn btn-sm btn-danger me-5">Cancel</a>
                             <!--end::Button-->
                             <!--begin::Button-->
-                            <button type="submit" id="kt_ecommerce_add_category_submit" class="btn btn-sm "style="background-color:#0981AA; color:white !important;">
+                            <button type="submit" id="kt_ecommerce_add_category_submit" class="btn btn-sm "style="background:var(--ph-primary); color:white !important;">
                                 <span class="indicator-label">Save</span>
                                 <span class="indicator-progress">Please wait...
                                     <span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>

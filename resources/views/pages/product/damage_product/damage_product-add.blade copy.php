@@ -242,7 +242,7 @@
 
                                             <div class="form-group col-md-2 my-3">
                                                 <button type="button" id="addProduct"
-                                                    class="btn btn-sm  px-5" style="background-color:#0981AA; color:white !important;"
+                                                    class="btn btn-sm  px-5" style="background:var(--ph-primary); color:white !important;"
                                                     >{{ __('Add to Cart') }}</button>
                                             </div>
 

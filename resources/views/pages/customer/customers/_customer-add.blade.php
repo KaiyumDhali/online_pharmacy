@@ -281,7 +281,7 @@
                                 <!--end::Button-->
                                 <!--begin::Button-->
                                 <button type="submit" id="kt_ecommerce_add_category_submit"
-                                style="background-color:#0981AA; color:white !important;"
+                                style="background:var(--ph-primary); color:white !important;"
                                     class="btn btn-sm">
                                     <span class="indicator-label">Save</span>
                                     <span class="indicator-progress">Please wait...

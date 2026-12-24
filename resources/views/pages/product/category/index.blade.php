@@ -90,7 +90,7 @@
                         <!--end::Filter-->
                         @can('create category')
                             <a href="{{ route('category_create.create') }}" class="btn btn-sm"
-                            style="background-color:#0981AA; color:white !important;" >Add Category</a>
+                            style="background:var(--ph-primary); color:white !important;" >Add Category</a>
                         @endcan
                     </div>
                     <!--end::Card toolbar-->
@@ -139,7 +139,7 @@
                                         <td class="text-end">
                                             <a href="{{ route('category_edit.edit', $category->id) }}"
                                                 class="btn btn-sm hover-scale p-2" 
-                                                style="background-color:#0981AA; color:white !important;"
+                                                style="background:var(--ph-primary); color:white !important;"
                                                 data-bs-toggle="tooltip"
                                                 data-bs-placement="top" title="Edit"><i
                                                     class="bi bi-check2-square fs-2 ms-1" style="color:white !important;"></i></a>

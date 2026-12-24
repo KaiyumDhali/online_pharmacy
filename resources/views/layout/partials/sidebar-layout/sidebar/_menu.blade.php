@@ -23,24 +23,24 @@
     font-weight: 500;
     color: #1d1d1d;
     transition: all 0.25s ease;
-    /* background-color: #148FB8; */
-    /* background: linear-gradient(90deg, #1d439a 0%, #2b5fd3 100%); */
+    /* background-color: var(--ph-primary); */
+    /* background: linear-gradient(90deg, var(--ph-primary-dark) 0%, #2b5fd3 100%); */
 }
 
 /* Hover state */
 .menu-link:hover {
-    background-color: #148FB8;
+    background-color: var(--ph-primary);
     /* light blue hover background */
-    color: #dbe6ff;
+    color: #d4ece8;
     /* NRB primary blue */
 }
 
 /* Active state */
 .menu-link.active {
-    background-color: #148FB8 !important;
+    background-color: var(--ph-primary) !important;
     color: #ffffff !important;
     /* white text for contrast */
-    box-shadow: 0 4px 12px rgba(20, 143, 184, 0.3);
+    box-shadow: 0 4px 12px rgba(14, 143, 126, 0.35);
     /* optional shadow with same tone */
 }
 
@@ -56,12 +56,12 @@
     background-color: #f2f3f8;
     transition: all 0.25s ease;
     font-size: 1.3rem;
-    color: #1d439a;
+    color: var(--ph-primary-dark);
 }
 
 /* Hover and active icon color */
 .menu-link:hover .menu-icon {
-    background-color: #dbe6ff;
+    background-color: #d4ece8;
     color: #000000;
 }
 
@@ -73,7 +73,7 @@
 .menu-title {
     font-size: 1rem;
     letter-spacing: 0.2px;
-    color: #dbe6ff;
+    color: #d4ece8;
 }
 
 .menu-item>a {
@@ -81,7 +81,7 @@
 }
 
 [data-kt-app-layout="dark-sidebar"] .app-sidebar .menu>.menu-item .menu-sub .menu-item .menu-link .menu-title {
-    color: #dbe6ff;
+    color: #d4ece8;
 }
 
 [data-kt-app-layout="dark-sidebar"] .app-sidebar {
@@ -108,7 +108,7 @@
 
 <!--begin::sidebar menu-->
 <div class="container">
-    <div class="app-sidebar-menu overflow-hidden flex-column-fluid" style="background-color:#0981AA;">
+    <div class="app-sidebar-menu overflow-hidden flex-column-fluid" style="background:var(--ph-sidebar);">
         <!--begin::Menu wrapper-->
         <div id="kt_app_sidebar_menu_wrapper" class="app-sidebar-wrapper hover-scroll-overlay-y my-5"
             data-kt-scroll="true" data-kt-scroll-activate="true" data-kt-scroll-height="auto"
@@ -531,7 +531,7 @@
     @canany(['read stock report'])
     <div data-kt-menu-trigger="click" class="menu-item menu-accordion {{ request()->routeIs('pharmacy.*') ? 'here show' : '' }}">
         <span class="menu-link">
-            <i class="bi bi-capsule fs-2"></i>
+            <i class="fa-solid fa-capsules fs-3"></i>
             <span class="menu-title ms-4"> Pharmacy</span>
             <span class="menu-arrow"></span>
         </span>

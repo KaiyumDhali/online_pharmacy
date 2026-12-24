@@ -88,7 +88,7 @@
                         </div>
                         <!--end::Filter-->
                         @can('create color')
-                            <a href="{{ route('colors.create') }}" class="btn btn-sm" style="background-color:#0981AA; color:white !important;">Add Color</a>
+                            <a href="{{ route('colors.create') }}" class="btn btn-sm" style="background:var(--ph-primary); color:white !important;">Add Color</a>
                         @endcan
                     </div>
                     <!--end::Card toolbar-->
@@ -131,7 +131,7 @@
                                         <td class="text-end">
                                             <a href="{{ route('colors.edit', $color->id) }}"
                                                 class="btn btn-sm hover-scale p-2" 
-                                                style="background-color:#0981AA; color:white !important;"
+                                                style="background:var(--ph-primary); color:white !important;"
                                                 data-bs-toggle="tooltip"
                                                 data-bs-placement="top" title="Edit"><i
                                                     class="bi bi-check2-square fs-2 ms-1"

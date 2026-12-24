@@ -13,7 +13,7 @@ $company_name = null;
 @endphp
 <!--begin::Logo-->
 <div class="container">
-    <div class="app-sidebar-logo px-6" id="kt_app_sidebar_logo" style="background-color:#0981AA;">
+    <div class="app-sidebar-logo px-6" id="kt_app_sidebar_logo" style="background:var(--ph-sidebar-deep);">
         <!--begin::Logo image-->
 
         <a href="{{ url(route('dashboard')) }}">

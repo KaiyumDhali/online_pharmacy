@@ -82,7 +82,7 @@
                         </div>
                         <!--end::Filter-->
                         @can('create unit')
-                        <a href="{{ route('units.create') }}" class="btn btn-sm" style="background-color:#0981AA; color:white !important;">Add Unit</a>
+                        <a href="{{ route('units.create') }}" class="btn btn-sm" style="background:var(--ph-primary); color:white !important;">Add Unit</a>
                         @endcan
                     </div>
                     <!--end::Card toolbar-->
@@ -125,7 +125,7 @@
                                     <td class="text-end">
                                         <a href="{{ route('units.edit', $unit->id) }}"
                                             class="btn btn-sm hover-scale p-2" data-bs-toggle="tooltip"
-                                            style="background-color:#0981AA; color:white !important;"
+                                            style="background:var(--ph-primary); color:white !important;"
                                             data-bs-placement="top" title="Edit"><i
                                                 class="bi bi-check2-square fs-2 ms-1"style="color:white !important;"></i></a>
                                     </td>

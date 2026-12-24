@@ -1,85 +1,65 @@
 <x-auth-layout>
 
-    <!--begin::Form-->
     <form class="form w-100" novalidate="novalidate" id="kt_sign_in_form" data-kt-redirect-url="{{ route('dashboard') }}" action="{{ route('login') }}">
         @csrf
-        <!--begin::Heading-->
-        <div class="text-center mb-11">
+
+        <div class="text-center mb-10">
             @if (!empty($companySetting->company_logo_two))
-            <a href="/" class="mb-12">
-                    <img alt="Logo" src="{{ url(Storage::url($companySetting->company_logo_two)) }}" class="h-75px">
+                <a href="/" class="d-inline-block mb-4">
+                    <img alt="Logo" src="{{ url(Storage::url($companySetting->company_logo_two)) }}" style="max-height:80px; max-width:220px;">
                 </a>
             @else
-                <p>Company Logo</p>
+                <div class="ph-brand-mark"><i class="fa-solid fa-prescription-bottle-medical"></i></div>
             @endif
-            
 
-            {{-- <a href="/" class="mb-12">
-                <img alt="Logo" src="{{ asset('assets/media/logos/default-small.png') }}" class="h-75px">
-            </a> --}}
-            <!--begin::Title-->
-            <h1 class="text-dark fw-bolder my-3">
-                Sign In
-            </h1>
-            <!--end::Title-->
-
-            <!--begin::Subtitle-->
-            <div class="text-gray-500 fw-semibold fs-6">
+            <h1 class="text-dark fw-bolder mb-2">Welcome back</h1>
+            <div class="text-gray-600 fw-semibold fs-6">
                 @if (!empty($companySetting->company_name))
-                {{ $companySetting->company_name }}
+                    {{ $companySetting->company_name }} &middot;
                 @endif
+                Sign in to continue
             </div>
-            <!--end::Subtitle--->
-        </div>
-        <!--begin::Heading-->
-
-        <!--begin::Input group--->
-        <div class="fv-row mb-8">
-            <!--begin::Email-->
-            <input type="text" placeholder="Email" name="email" autocomplete="off" class="form-control bg-transparent" value=""/>
-            {{-- <input type="text" placeholder="Email" name="email" autocomplete="off" class="form-control bg-transparent" value="demo@demo.com"/> --}}
-            <!--end::Email-->
         </div>
 
-        <!--end::Input group--->
+        <div class="fv-row mb-6">
+            <label class="form-label" for="login_email">Email</label>
+            <input type="text" id="login_email" placeholder="you@example.com" name="email" autocomplete="username"
+                autofocus class="form-control form-control-lg bg-transparent" value="" />
+        </div>
+
         <div class="fv-row mb-3">
-            <!--begin::Password-->
-            <input type="password" placeholder="Password" name="password" autocomplete="off" class="form-control bg-transparent" value=""/>
-            {{-- <input type="password" placeholder="Password" name="password" autocomplete="off" class="form-control bg-transparent" value="demo"/> --}}
-            <!--end::Password-->
+            <label class="form-label" for="login_password">Password</label>
+            <div class="position-relative">
+                <input type="password" id="login_password" placeholder="Enter your password" name="password"
+                    autocomplete="current-password" class="form-control form-control-lg bg-transparent pe-12" value="" />
+                <button type="button" class="ph-pass-toggle" id="ph_pass_toggle" aria-label="Show or hide password" tabindex="-1">
+                    <i class="fa-regular fa-eye"></i>
+                </button>
+            </div>
         </div>
-        <!--end::Input group--->
 
-        <!--begin::Wrapper-->
         <div class="d-flex flex-stack flex-wrap gap-3 fs-base fw-semibold mb-8">
             <div></div>
-
-            <!--begin::Link-->
-            <a href="{{ route('password.request') }}" class="link-primary">
-                Forgot Password ?
-            </a>
-            <!--end::Link-->
+            <a href="{{ route('password.request') }}" class="link-primary">Forgot Password?</a>
         </div>
-        <!--end::Wrapper-->
 
-        <!--begin::Submit button-->
-        <div class="d-grid mb-10">
-            <button type="submit" id="kt_sign_in_submit" class="btn btn-primary">
+        <div class="d-grid mb-6">
+            <button type="submit" id="kt_sign_in_submit" class="btn btn-lg btn-primary">
                 @include('partials/general/_button-indicator', ['label' => 'Sign In'])
             </button>
         </div>
-        <!--end::Submit button-->
-
-        <!--begin::Sign up-->
-        {{-- <div class="text-gray-500 text-center fw-semibold fs-6">
-            Not a Member yet?
-
-            <a href="{{ route('register') }}" class="link-primary">
-                Sign up
-            </a>
-        </div> --}}
-        <!--end::Sign up-->
     </form>
-    <!--end::Form-->
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var btn = document.getElementById('ph_pass_toggle');
+            var input = document.getElementById('login_password');
+            if (!btn || !input) { return; }
+            btn.addEventListener('click', function () {
+                var show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+            });
+        });
+    </script>
 </x-auth-layout>

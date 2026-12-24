@@ -7,35 +7,38 @@
     <div id="kt_app_content" class="app-content flex-column-fluid">
         <div id="kt_app_content_container" class="app-container">
             <div class="row g-5">
-                <div class="col-md-3">
-                    <a href="{{ route('pharmacy.expiry') }}" class="card bg-light-danger h-100 text-decoration-none">
-                        <div class="card-body"><div class="fs-2hx fw-bold text-danger">{{ $counts['expired'] }}</div>
-                        <div class="fw-semibold text-gray-700">Expired batches in stock</div></div></a>
+                <div class="col-sm-6 col-xl-3">
+                    <a href="{{ route('pharmacy.expiry') }}" class="ph-tile is-danger {{ $counts['expired'] ? 'is-alert' : '' }}">
+                        <span class="ph-ico"><i class="fa-solid fa-circle-xmark"></i></span>
+                        <span><span class="ph-num d-block">{{ number_format($counts['expired']) }}</span><span class="ph-lbl">Expired batches in stock</span></span>
+                    </a>
                 </div>
-                <div class="col-md-3">
-                    <a href="{{ route('pharmacy.expiry') }}" class="card bg-light-warning h-100 text-decoration-none">
-                        <div class="card-body"><div class="fs-2hx fw-bold text-warning">{{ $counts['d30'] }}</div>
-                        <div class="fw-semibold text-gray-700">Batches expiring in 30 days</div></div></a>
+                <div class="col-sm-6 col-xl-3">
+                    <a href="{{ route('pharmacy.expiry') }}" class="ph-tile is-warning">
+                        <span class="ph-ico"><i class="fa-solid fa-hourglass-end"></i></span>
+                        <span><span class="ph-num d-block">{{ number_format($counts['d30']) }}</span><span class="ph-lbl">Batches expiring in 30 days</span></span>
+                    </a>
                 </div>
-                <div class="col-md-3">
-                    <a href="{{ route('pharmacy.expiry') }}" class="card bg-light-info h-100 text-decoration-none">
-                        <div class="card-body"><div class="fs-2hx fw-bold text-info">{{ $counts['d90'] }}</div>
-                        <div class="fw-semibold text-gray-700">Batches expiring in 90 days</div></div></a>
+                <div class="col-sm-6 col-xl-3">
+                    <a href="{{ route('pharmacy.expiry') }}" class="ph-tile is-info">
+                        <span class="ph-ico"><i class="fa-solid fa-calendar-days"></i></span>
+                        <span><span class="ph-num d-block">{{ number_format($counts['d90']) }}</span><span class="ph-lbl">Batches expiring in 90 days</span></span>
+                    </a>
                 </div>
-                <div class="col-md-3">
-                    <a href="{{ route('pharmacy.low_stock') }}" class="card bg-light-primary h-100 text-decoration-none">
-                        <div class="card-body"><div class="fs-2hx fw-bold text-primary">{{ $counts['low'] }}</div>
-                        <div class="fw-semibold text-gray-700">Products at / below alert level</div></div></a>
+                <div class="col-sm-6 col-xl-3">
+                    <a href="{{ route('pharmacy.low_stock') }}" class="ph-tile is-primary">
+                        <span class="ph-ico"><i class="fa-solid fa-box-open"></i></span>
+                        <span><span class="ph-num d-block">{{ number_format($counts['low']) }}</span><span class="ph-lbl">Products at / below alert level</span></span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <a href="{{ route('pharmacy.prescriptions') }}" class="ph-tile is-success">
+                        <span class="ph-ico"><i class="fa-solid fa-file-prescription"></i></span>
+                        <span><span class="ph-num d-block">{{ number_format($counts['rxToday']) }}</span><span class="ph-lbl">Prescriptions recorded today</span></span>
+                    </a>
                 </div>
             </div>
-            <div class="row g-5 mt-1">
-                <div class="col-md-3">
-                    <a href="{{ route('pharmacy.prescriptions') }}" class="card bg-light h-100 text-decoration-none">
-                        <div class="card-body"><div class="fs-2hx fw-bold">{{ $counts['rxToday'] }}</div>
-                        <div class="fw-semibold text-gray-700">Prescriptions recorded today</div></div></a>
-                </div>
-            </div>
-            <div class="text-muted fs-8 mt-3">Counts are refreshed every 5 minutes.</div>
+            <div class="text-muted fs-8 mt-4">Counts refresh every 5 minutes.</div>
         </div>
     </div>
 </x-default-layout>

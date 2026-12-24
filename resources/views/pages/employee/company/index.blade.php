@@ -72,7 +72,7 @@
                     <!--begin::Card toolbar-->
                     <div class="card-toolbar flex-row-fluid justify-content-end gap-5">
                         @can('create company setting')
-                            <a href="{{ route('emp_company.create') }}" class="btn btn-sm" style="background-color:#0981AA; color:white; ">Add Company Setting
+                            <a href="{{ route('emp_company.create') }}" class="btn btn-sm" style="background:var(--ph-primary); color:white; ">Add Company Setting
                             </a>
                         @endcan
                     </div>
@@ -131,7 +131,7 @@
                                             <!-- edit Button -->
                                             <a href="{{ route('emp_company.edit', $companySetting->id) }}"
                                                 class="btn btn-sm hover-scale p-2" 
-                                                style="background-color:#0981AA; color:white !important;"
+                                                style="background:var(--ph-primary); color:white !important;"
                                                 data-bs-toggle="tooltip"
                                                 data-bs-placement="top" title="Edit"><i
                                                     class="bi bi-check2-square fs-2 ms-1" style="color:white !important;"></i></a>

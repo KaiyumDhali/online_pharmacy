@@ -89,7 +89,7 @@
                         </div>
                         <!--end::Filter-->
                         @can('create brand')
-                            <a href="{{ route('brands.create') }}" class="btn btn-sm" style="background-color:#0981AA; color:white !important;">Add Brand</a>
+                            <a href="{{ route('brands.create') }}" class="btn btn-sm" style="background:var(--ph-primary); color:white !important;">Add Brand</a>
                         @endcan
                     </div>
                     <!--end::Card toolbar-->
@@ -131,7 +131,7 @@
                                     @can('write brand')
                                         <td class="text-end">
                                             <a href="{{ route('brands.edit', $brand->id) }}"
-                                            style="background-color:#0981AA; color:white !important;"
+                                            style="background:var(--ph-primary); color:white !important;"
                                                 class="btn btn-sm hover-scale p-2" data-bs-toggle="tooltip"
                                                 data-bs-placement="top" title="Edit"><i
                                                     class="bi bi-check2-square fs-2 ms-1" style="color:white !important;"></i></a>

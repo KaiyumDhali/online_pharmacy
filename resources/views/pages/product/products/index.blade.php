@@ -154,7 +154,7 @@
                         <!--end::Export dropdown-->
                         @can('create product')
                             <a href="{{ route('products.create') }}" class="btn btn-sm"
-                            style="background-color:#0981AA; color:white !important;"
+                            style="background:var(--ph-primary); color:white !important;"
                             >Add Product</a>
                         @endcan
                     </div>

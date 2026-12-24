@@ -43,20 +43,7 @@ class PharmacyController extends Controller
     // ------------------------------------------------------------------ dashboard
     public function dashboard()
     {
-        $counts = Cache::remember('pharmacy_dashboard_counts', 300, function () {
-            $today = date('Y-m-d');
-            $batches = $this->batchQuery();
-
-            $expired = DB::query()->fromSub($batches, 'b')->where('expiry_date', '<', $today)->count();
-            $d30 = DB::query()->fromSub($this->batchQuery(), 'b')
-                ->whereBetween('expiry_date', [$today, date('Y-m-d', strtotime('+30 days'))])->count();
-            $d90 = DB::query()->fromSub($this->batchQuery(), 'b')
-                ->whereBetween('expiry_date', [$today, date('Y-m-d', strtotime('+90 days'))])->count();
-            $low = $this->lowStockQuery()->count();
-            $rxToday = DB::table('prescriptions')->whereDate('created_at', $today)->count();
-
-            return compact('expired', 'd30', 'd90', 'low', 'rxToday');
-        });
+        $counts = \App\Services\PharmacyStats::counts();
 
         return view('pages.pharmacy.dashboard', compact('counts'));
     }

@@ -135,9 +135,9 @@
                         <!--end::Export dropdown-->
                         <style>
                             .btn-add-supplier {
-                            background-color: #0981AA !important;
+                            background:var(--ph-primary) !important;
                             color: white !important;
-                            border: 1px solid #0981AA !important;
+                            border: 1px solid var(--ph-primary) !important;
                             transition: all 0.3s ease-in-out;
                             }
 
@@ -196,7 +196,7 @@
                                         @can('write supplier')
                                             <!-- edit Button -->
                                           <a href="{{ route('suppliers.edit', $supplier->id) }}"
-                                            style="background-color:#0981AA; color:white !important;"
+                                            style="background:var(--ph-primary); color:white !important;"
                                             class="btn btn-sm hover-scale p-2"
                                             data-bs-toggle="tooltip"
                                             data-bs-placement="top"
