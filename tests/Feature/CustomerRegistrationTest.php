@@ -18,7 +18,7 @@ class CustomerRegistrationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
+        config(['pharmacy.demo_mode' => false, 'database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
 
         // only the tables these pages need; the full history expects the live database
         foreach ([
