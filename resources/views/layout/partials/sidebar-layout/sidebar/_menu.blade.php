@@ -1466,6 +1466,7 @@
 <!--end:Menu item-->
 
 {{-- Add: DB Backup Menu item --}}
+{{-- Database Backup menu hidden. Remove this comment to show it again.
 @can('write dbbackup')
 <div class="menu-item menu-accordion {{ request()->routeIs('our_backup_database.*') ? 'here show' : '' }}">
     <!--begin:Menu link-->
@@ -1473,10 +1474,11 @@
         href="{{ route('our_backup_database') }}">
         <i class="bi bi-database-check fs-2"></i>
         <span class="menu-title ms-4">Database Backup</span>
-        {{-- <span class="menu-arrow"></span> --}}
-    </a>
+            </a>
     <!--end:Menu link-->
 </div>
+@endcan
+--}}
 
 {{-- <div data-kt-menu-trigger="click"
                         class="menu-item menu-accordion {{ request()->routeIs('dbbackups.*') ? 'here show' : '' }}">
@@ -1507,7 +1509,6 @@
 </div>
 <!--end:Menu sub-->
 </div> --}}
-@endcan
 {{-- End: DB Backup Menu item --}}
 
 </div>
