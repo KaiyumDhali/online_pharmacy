@@ -18,7 +18,7 @@ class CustomerRegistrationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['pharmacy.demo_mode' => false, 'database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
+        config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:']);
 
         // only the tables these pages need; the full history expects the live database
         foreach ([
@@ -37,7 +37,6 @@ class CustomerRegistrationTest extends TestCase
 
         $user = User::firstWhere('phone', '01711000000');
         $this->assertTrue($user->hasRole('customer'));
-        $this->get('/dashboard')->assertOk()->assertSee('Welcome, Rahim');
 
         foreach (['01711000000', '+8801711000000', 'rahim@example.com'] as $login) {
             $this->post('/logout');
@@ -56,24 +55,13 @@ class CustomerRegistrationTest extends TestCase
             ->assertSessionHasErrors('phone');
     }
 
-    public function test_customer_is_blocked_from_every_staff_page(): void
-    {
-        $this->post('/register', $this->form);
-
-        foreach (['/customer_registrations', '/customer_registrations/export', '/user-management/users',
-            '/product/sales', '/finance/summary_report', '/product/stock_report'] as $url) {
-            $this->get($url)->assertForbidden();
-        }
-    }
-
-    public function test_demo_mode_opens_the_software_but_not_administration(): void
+    public function test_customer_gets_the_software_but_not_administration(): void
     {
         $this->post('/register', $this->form);
         $user = User::firstWhere('phone', '01711000000');
-        $this->assertFalse($user->can('read product'));
 
-        config(['pharmacy.demo_mode' => true]);
         $this->assertTrue($user->can('read product'));
+        $this->assertTrue($user->can('write company setting'));
         $this->assertFalse($user->can('read user management'));
         $this->assertFalse($user->can('write dbbackup'));
         $this->assertNotSame(403, $this->get('/product/sales')->status());
@@ -82,7 +70,9 @@ class CustomerRegistrationTest extends TestCase
             '/admin/clear-cache', '/dbbackup/our_backup_database'] as $url) {
             $this->get($url)->assertForbidden();
         }
+
         $this->post('/product/products', ['image' => UploadedFile::fake()->create('x.php')])->assertForbidden();
+        $this->assertNotSame(403, $this->post('/product/products', ['image' => UploadedFile::fake()->create('x.png')])->status());
     }
 
     public function test_admin_sees_and_exports_only_customers(): void

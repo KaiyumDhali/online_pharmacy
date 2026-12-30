@@ -6,31 +6,32 @@ use Closure;
 use Illuminate\Http\Request;
 
 /**
- * Self-registered users (role "customer") share the database with the business,
- * and most routes only check "auth". So on the live shop customers are denied
- * everything except ALLOWED_ROUTES. On a demo installation (pharmacy.demo_mode)
- * they can use the software, but not the administration pages or file uploads.
+ * Self-registered users (role "customer") get the whole software, except:
+ * user/role management (it lists the registered users and can grant admin),
+ * the registered customers report, database backup and cache clearing.
  */
 class RestrictCustomer
 {
-    private const ALLOWED_ROUTES = ['dashboard', 'logout', 'login', 'register'];
-
-    private const DEMO_BLOCKED_ROUTES = [
-        'user-management.*', 'customer_registrations.*', 'emp_company.*',
-        'admin.clear-cache', 'our_backup_database', 'livewire.*',
+    private const BLOCKED_ROUTES = [
+        'user-management.*', 'customer_registrations.*',
+        'our_backup_database', 'admin.clear-cache', 'livewire.*',
     ];
+
+    /** Public sign-ups must never be able to put a script on the server. */
+    private const UPLOAD_TYPES = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'];
 
     public function handle(Request $request, Closure $next)
     {
         $user = $request->user();
 
         if ($user && $user->hasRole('customer')) {
-            if (config('pharmacy.demo_mode')) {
-                abort_if($request->routeIs(...self::DEMO_BLOCKED_ROUTES) || $request->is('dbbackup*'), 403);
-                abort_if(count($request->allFiles()) > 0, 403, 'File upload is turned off in the demo.');
-            } else {
-                abort_unless($request->routeIs(...self::ALLOWED_ROUTES) || $request->path() === '/', 403);
-            }
+            abort_if($request->routeIs(...self::BLOCKED_ROUTES) || $request->is('dbbackup*'), 403);
+
+            $files = $request->allFiles();
+            array_walk_recursive($files, function ($file) {
+                $extension = strtolower($file->getClientOriginalExtension());
+                abort_unless(in_array($extension, self::UPLOAD_TYPES, true), 403, 'Only image and PDF files can be uploaded.');
+            });
         }
 
         return $next($request);
