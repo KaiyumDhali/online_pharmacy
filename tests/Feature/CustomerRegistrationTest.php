@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -63,6 +64,25 @@ class CustomerRegistrationTest extends TestCase
             '/product/sales', '/finance/summary_report', '/product/stock_report'] as $url) {
             $this->get($url)->assertForbidden();
         }
+    }
+
+    public function test_demo_mode_opens_the_software_but_not_administration(): void
+    {
+        $this->post('/register', $this->form);
+        $user = User::firstWhere('phone', '01711000000');
+        $this->assertFalse($user->can('read product'));
+
+        config(['pharmacy.demo_mode' => true]);
+        $this->assertTrue($user->can('read product'));
+        $this->assertFalse($user->can('read user management'));
+        $this->assertFalse($user->can('write dbbackup'));
+        $this->assertNotSame(403, $this->get('/product/sales')->status());
+
+        foreach (['/customer_registrations', '/customer_registrations/export', '/user-management/users',
+            '/admin/clear-cache', '/dbbackup/our_backup_database'] as $url) {
+            $this->get($url)->assertForbidden();
+        }
+        $this->post('/product/products', ['image' => UploadedFile::fake()->create('x.php')])->assertForbidden();
     }
 
     public function test_admin_sees_and_exports_only_customers(): void

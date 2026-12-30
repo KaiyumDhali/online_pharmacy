@@ -8,7 +8,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        if (auth()->user()->hasRole('customer')) {
+        if (auth()->user()->hasRole('customer') && !config('pharmacy.demo_mode')) {
             return view('pages.customer-portal.dashboard');
         }
 
