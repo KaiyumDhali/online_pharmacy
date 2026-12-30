@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Support\Phone;
 use Illuminate\Auth\Events\Lockout;
+use Illuminate\Support\Arr;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -29,7 +31,7 @@ class LoginRequest extends FormRequest
     public function rules()
     {
         return [
-            'email' => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'max:255'], // email or phone
             'password' => ['required', 'string'],
         ];
     }
@@ -45,7 +47,7 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if (! Auth::attempt($this->credentials(), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -54,6 +56,20 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+    }
+
+    private function credentials(): array
+    {
+        $login = (string) $this->input('email');
+        $phone = Phone::normalize($login);
+
+        // an empty phone must never be queried: it would match accounts without one
+        $field = str_contains($login, '@') || $phone === '' ? 'email' : 'phone';
+
+        return [
+            $field => $field === 'phone' ? $phone : $login,
+            'password' => $this->input('password'),
+        ];
     }
 
     /**
@@ -88,6 +104,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey()
     {
-        return Str::transliterate(Str::lower($this->input('email')).'|'.$this->ip());
+        return Str::transliterate(Str::lower(implode('', Arr::except($this->credentials(), 'password'))).'|'.$this->ip());
     }
 }

@@ -21,7 +21,6 @@ class AuthenticatedSessionController extends Controller
      */
     public function create()
     {
-        addJavascriptFile('assets/js/custom/authentication/sign-in/general.js');
         $data['companySetting'] = CompanySetting::where('status', 1)->first();
         return view('pages.auth.login')->with($data);
     }
@@ -43,6 +42,11 @@ class AuthenticatedSessionController extends Controller
             'last_login_at' => Carbon::now()->toDateTimeString(),
             'last_login_ip' => $request->getClientIp()
         ]);
+
+        // customers may not open most pages, so ignore any "intended" URL for them
+        if ($request->user()->hasRole('customer')) {
+            $request->session()->forget('url.intended');
+        }
 
         return redirect()->intended(RouteServiceProvider::HOME);
     }

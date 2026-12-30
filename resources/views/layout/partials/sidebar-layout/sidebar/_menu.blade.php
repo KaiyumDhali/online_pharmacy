@@ -226,6 +226,16 @@
                 </div>
                 <!--end:Menu item-->
 
+                @can('read user management')
+                <div class="menu-item">
+                    <a class="menu-link {{ request()->routeIs('customer_registrations.*') ? 'active' : '' }}"
+                        href="{{ route('customer_registrations.index') }}">
+                        <i class="bi bi-people-fill fs-2"></i>
+                        <span class="menu-title ms-4">Registered Customers</span>
+                    </a>
+                </div>
+                @endcan
+
                 {{-- Add: General Setting item --}}
                 @canany(['read company setting'])
                 <div data-kt-menu-trigger="click"

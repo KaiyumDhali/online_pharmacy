@@ -22,6 +22,8 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'pharmacy_name',
+        'phone',
         'email',
         'password',
         'last_login_at',

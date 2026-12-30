@@ -3,6 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Models\User;
+use App\Support\Phone;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rules;
@@ -21,8 +24,6 @@ class RegisteredUserController extends Controller
      */
     public function create()
     {
-        addJavascriptFile('assets/js/custom/authentication/sign-up/general.js');
-
         return view('pages.auth.register');
     }
 
@@ -36,23 +37,35 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge(['phone' => Phone::normalize($request->input('phone'))]);
+
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'pharmacy_name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'regex:/^\+?\d{10,15}$/', 'unique:users'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'last_login_at' => \Illuminate\Support\Carbon::now()->toDateTimeString(),
-            'last_login_ip' => $request->getClientIp()
-        ]);
+        $user = DB::transaction(function () use ($request) {
+            $user = User::create([
+                'name' => $request->name,
+                'pharmacy_name' => $request->pharmacy_name,
+                'phone' => $request->phone,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'last_login_at' => \Illuminate\Support\Carbon::now()->toDateTimeString(),
+                'last_login_ip' => $request->getClientIp()
+            ]);
+            $user->assignRole(Role::findOrCreate('customer', 'web'));
+
+            return $user;
+        });
 
         event(new Registered($user));
 
         Auth::login($user);
+        $request->session()->regenerate();
 
         return redirect(RouteServiceProvider::HOME);
     }

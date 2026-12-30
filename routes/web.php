@@ -163,6 +163,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     // Route::get('/ceo/notifications', [CEOController::class, 'getNotifications'])->name('ceo.notifications');
 
+    // customers who signed up through the public link (admin only)
+    Route::middleware('permission:read user management')->group(function () {
+        Route::get('customer_registrations', [\App\Http\Controllers\CustomerRegistrationReportController::class, 'index'])->name('customer_registrations.index');
+        Route::get('customer_registrations/export', [\App\Http\Controllers\CustomerRegistrationReportController::class, 'export'])->name('customer_registrations.export');
+    });
+
     Route::name('user-management.')->middleware('permission:read user management')->group(function () {
         Route::resource('/user-management/users', UserManagementController::class);
         Route::resource('/user-management/roles', RoleManagementController::class);

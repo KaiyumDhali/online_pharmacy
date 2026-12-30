@@ -1,6 +1,6 @@
 <x-auth-layout>
 
-    <form class="form w-100" novalidate="novalidate" id="kt_sign_in_form" data-kt-redirect-url="{{ route('dashboard') }}" action="{{ route('login') }}">
+    <form class="form w-100" method="POST" id="kt_sign_in_form" action="{{ route('login') }}">
         @csrf
 
         <div class="text-center mb-10">
@@ -22,15 +22,15 @@
         </div>
 
         <div class="fv-row mb-6">
-            <label class="form-label" for="login_email">Email</label>
-            <input type="text" id="login_email" placeholder="you@example.com" name="email" autocomplete="username"
-                autofocus class="form-control form-control-lg bg-transparent" value="" />
+            <label class="form-label" for="login_email">Email or Phone</label>
+            <input type="text" id="login_email" placeholder="you@example.com or 01XXXXXXXXX" name="email" required autocomplete="username"
+                autofocus class="form-control form-control-lg bg-transparent" value="{{ old('email') }}" />
         </div>
 
         <div class="fv-row mb-3">
             <label class="form-label" for="login_password">Password</label>
             <div class="position-relative">
-                <input type="password" id="login_password" placeholder="Enter your password" name="password"
+                <input type="password" id="login_password" placeholder="Enter your password" name="password" required
                     autocomplete="current-password" class="form-control form-control-lg bg-transparent pe-12" value="" />
                 <button type="button" class="ph-pass-toggle" id="ph_pass_toggle" aria-label="Show or hide password" tabindex="-1">
                     <i class="fa-regular fa-eye"></i>
@@ -45,8 +45,13 @@
 
         <div class="d-grid mb-6">
             <button type="submit" id="kt_sign_in_submit" class="btn btn-lg btn-primary">
-                @include('partials/general/_button-indicator', ['label' => 'Sign In'])
+                Sign In
             </button>
+        </div>
+
+        <div class="text-gray-500 text-center fw-semibold fs-6">
+            New here?
+            <a href="{{ route('register') }}" class="link-primary fw-semibold">Register</a>
         </div>
     </form>
 
