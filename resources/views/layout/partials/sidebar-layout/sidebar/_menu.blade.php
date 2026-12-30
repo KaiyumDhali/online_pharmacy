@@ -1,20 +1,21 @@
 <style>
-.menu-link i,
-.menu-link .menu-title,
-.menu-link .menu-arrow {
+/* sidebar only: unscoped rules here also painted dropdown menus white-on-white */
+.app-sidebar .menu-link i,
+.app-sidebar .menu-link .menu-title,
+.app-sidebar .menu-link .menu-arrow {
     color: white !important;
 }
 
-.menu-link {
+.app-sidebar .menu-link {
     color: white !important;
 }
 
-.menu-bullet .bullet-dot {
+.app-sidebar .menu-bullet .bullet-dot {
     background-color: white !important;
 }
 
 /* NRB Blue Metronic-style menu */
-.menu-link {
+.app-sidebar .menu-link {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -28,7 +29,7 @@
 }
 
 /* Hover state */
-.menu-link:hover {
+.app-sidebar .menu-link:hover {
     background-color: var(--ph-primary);
     /* light blue hover background */
     color: #d4ece8;
@@ -36,7 +37,7 @@
 }
 
 /* Active state */
-.menu-link.active {
+.app-sidebar .menu-link.active {
     background-color: var(--ph-primary) !important;
     color: #ffffff !important;
     /* white text for contrast */
@@ -46,7 +47,7 @@
 
 
 /* Icon style */
-.menu-icon {
+.app-sidebar .menu-icon {
     width: 38px;
     height: 38px;
     display: flex;
@@ -60,23 +61,23 @@
 }
 
 /* Hover and active icon color */
-.menu-link:hover .menu-icon {
+.app-sidebar .menu-link:hover .menu-icon {
     background-color: #d4ece8;
     color: #000000;
 }
 
-.menu-link.active .menu-icon {
+.app-sidebar .menu-link.active .menu-icon {
     background-color: rgba(255, 255, 255, 0.2);
     color: #ffffff;
 }
 
-.menu-title {
+.app-sidebar .menu-title {
     font-size: 1rem;
     letter-spacing: 0.2px;
     color: #d4ece8;
 }
 
-.menu-item>a {
+.app-sidebar .menu-item>a {
     margin: 0.15rem 0;
 }
 
@@ -93,7 +94,7 @@
 }
 
 /* Force all sidebar menu arrows to stay white */
-.menu-item .menu-arrow::after {
+.app-sidebar .menu-item .menu-arrow::after {
     background-color: white !important;
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='white'%3E%3Cpath d='M1 3l4 4 4-4'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='white'%3E%3Cpath d='M1 3l4 4 4-4'/%3E%3C/svg%3E");

@@ -338,3 +338,20 @@ a.card.bg-danger  { background: linear-gradient(135deg, #c53636, #ee6f6f) !impor
     .app-main { padding: 0 !important; margin: 0 !important; }
     .card { box-shadow: none !important; border: 0 !important; }
 }
+
+/* ---------- 7. readable text (light mode) ---------------------------- */
+/* the stock Metronic shades are too pale on white and on our soft teal */
+[data-bs-theme="light"] {
+    --bs-text-gray-400: #6b7c79;
+    --bs-text-gray-500: #5f716e;
+    --bs-text-primary: #0a6f62;
+    --bs-text-success: #137345;
+    --bs-text-warning: #8a5b00;
+}
+[data-bs-theme="light"] .link-primary { color: #0a6f62 !important; }
+[data-bs-theme="light"] .badge-light-warning { color: #8a5b00; }
+[data-bs-theme="light"] .table tr.text-gray-400 > th { color: var(--ph-primary-dark); }
+
+/* icons on the teal top bar */
+#kt_app_header .app-navbar .btn-icon i { color: #fff !important; }
+[data-bs-theme="light"] .select2-selection__placeholder { color: #6b7c79 !important; }

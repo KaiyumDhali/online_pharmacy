@@ -1,5 +1,5 @@
 <a href="{{ route('total_supplier_payable_list') }}" class="card card-xl-stretch mb-5 mb-xl-8"
-    style="background-color: #00CCDD;">
+    style="background-color: #007a8a;">
     <!--begin::Body-->
     <div class="card-body">
         <i class="fa-solid fa-money-bill-trend-up fs-4x text-light"></i>
